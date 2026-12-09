@@ -209,7 +209,7 @@
   function uniqueExerciseNames() {
     var seen = {};
     var names = [];
-    DAYS.forEach(function (d) {
+    DAYS.concat(MESO_DEC.days,MONTH3.days).forEach(function (d) {
       d.exercises.forEach(function (ex) {
         if (!seen[ex.name]) { seen[ex.name] = true; names.push(ex.name); }
       });
@@ -619,13 +619,13 @@
   function renderBasePlanDetail() {
     E.basePlanDetail.hidden = !basePlanOpen;
     if (!basePlanOpen) return;
-    var day = getDay(selectedId);
-    var blocks = ["GENOLL + CAMA", "MOTOR", "COS SENCER"];
+    var day = pendingScheduled ? pendingScheduled.plan : getDay(selectedId);
+    var blocks = day.mesocycle ? Array.from(new Set(day.exercises.map(ex=>ex.block))) : ["GENOLL + CAMA", "MOTOR", "COS SENCER"];
     E.basePlanDetail.innerHTML = '<h3>' + esc(day.title) + '</h3>' + blocks.map(function (block) {
       var items = day.exercises.filter(function (ex) { return ex.block === block; });
       if (!items.length) return "";
       return '<div class="plan-block"><div class="plan-block-title">' + block + '</div>' +
-        '<p>30 MIN · '+(block==='MOTOR'?'Intervals sense aturar la màquina':'NO REST BETWEEN EXERCISES en circuits; descans només al final de ronda. Plyo: qualitat i reset.')+'</p>' + items.map(function (ex) {
+        '<p>'+(day.source==='month3'?'Completa les rondes en ordre; dosis orientatives.':day.mesocycle?'Segueix les rondes i el ritme del bloc.':'30 MIN · '+(block==='MOTOR'?'Intervals sense aturar la màquina':'NO REST BETWEEN EXERCISES en circuits; descans només al final de ronda. Plyo: qualitat i reset.'))+'</p>' + items.map(function (ex) {
           return '<div class="plan-exercise"><span>' + esc((ex.code||'')+' '+ex.name) + '</span><span>' + esc(ex.intervals ? "30 min · " + ex.sets + " intervals" : ex.sets + " × " + ex.reps) + '</span></div>';
         }).join("") + '</div>';
     }).join("");
@@ -682,7 +682,8 @@
       var min = sec / 60;
       E.elapsed.textContent = formatTime(sec);
       if (E.sessionPaceLabel) {
-        if (min < 30) E.sessionPaceLabel.textContent = "CAMES / PLYO · 0–30 min";
+        if (active.planSnapshot && active.planSnapshot.mesocycle) E.sessionPaceLabel.textContent = active.planSnapshot.source==="month3" ? "MES 3 · rondes originals · dosi orientativa" : "Segueix els blocs i adapta segons les sensacions.";
+        else if (min < 30) E.sessionPaceLabel.textContent = "CAMES / PLYO · 0–30 min";
         else if (min < 60) E.sessionPaceLabel.textContent = "CARDIO · 30–60 min";
         else if (min < 90) E.sessionPaceLabel.textContent = "FULL BODY · 60–90 min";
         else E.sessionPaceLabel.textContent = "OVER 90' · acaba el bloc actual i retalla accessoris";
@@ -694,6 +695,7 @@
 
 
   function exerciseCategory(ex) {
+    if(ex.category)return ex.category;
     var n=ex.name.toLowerCase();
     if(ex.intervals || ex.block==='MOTOR')return 'Cardio';
     if(ex.reaction || /cmj|jump|hop|bound|pogo|landing|acceleration|shuffle|snap-down|brake|med.ball.*throw/.test(n))return 'Plyo i agilitat';
@@ -715,7 +717,7 @@
   }
   function exerciseLibrary() {
     var entries=new Map();
-    DAYS.concat(typeof LEGACY_DAYS==='undefined'?[]:LEGACY_DAYS).forEach(function(day){day.exercises.forEach(function(ex){
+    DAYS.concat(typeof LEGACY_DAYS==='undefined'?[]:LEGACY_DAYS,MESO_DEC.days,MONTH3.days).forEach(function(day){day.exercises.forEach(function(ex){
       var key=ex.name.toLowerCase().replace(/[^a-z0-9]/g,'');
       if(!entries.has(key))entries.set(key,{...ex,category:exerciseCategory(ex),pattern:exercisePattern(ex)});
     });});
@@ -818,7 +820,7 @@
     var day = getDay(active.dayId);
     E.workoutNum.textContent = "DAY " + day.num;
     E.workoutTitle.textContent = day.title;
-    E.sessionPaceLabel.textContent=day.mesocycle?'Segueix els blocs i adapta segons les sensacions.':'Genoll 0–30 · Força 30–65 · Cardio 65–90';
+    E.sessionPaceLabel.textContent=day.source==='month3'?'MES 3 · rondes originals · dosi orientativa':day.mesocycle?'Segueix els blocs i adapta segons les sensacions.':'Genoll 0–30 · Força 30–65 · Cardio 65–90';
     E.finishCard.hidden = false;
 
     var blocks = day.mesocycle ? Array.from(new Set(day.exercises.map(ex=>ex.block))) : ["GENOLL + CAMA", "MOTOR", "COS SENCER"];
@@ -1586,6 +1588,22 @@
     var records=read(KEY.scheduled,[]),added=0;
     for(var week=0;week<4;week++) MESO_DEC.days.forEach(function(day,offset){var date=new Date(base.getFullYear(),base.getMonth(),base.getDate()+week*7+offset,12),key=dateKey(date.getTime()),id='base-atletica-'+value+'-'+week+'-'+offset;if(records.some(r=>r.id===id))return;var plan=JSON.parse(JSON.stringify(day));plan.mesocycle=true;if(week===3)plan.exercises.forEach(e=>{if(e.sets>2)e.sets=2;});records.push({id,date:key,week:week+1,plan});added++;});
     write(KEY.scheduled,records);$('mesocycle-status').textContent=added?'Afegits '+added+' entrenaments al calendari.':'Aquest mesocicle ja està afegit.';selectedCalendarDate=value;calendarYear=base.getFullYear();calendarMonth=base.getMonth();renderCalendar();
+  });
+
+  $('month3-preview').innerHTML=MONTH3.days.map(d=>'<article><h4>'+esc(d.num+' · '+d.title)+'</h4>'+Array.from(new Set(d.exercises.map(e=>e.block))).map(b=>{const items=d.exercises.filter(e=>e.block===b);return '<p><b>'+esc(b+' · '+items[0].sets+' rondes')+'</b></p>'+items.map(e=>'<p>'+esc(e.code+' · '+e.name+' · '+e.reps)+'</p>').join('');}).join('')+'</article>').join('');
+  $('month3-add').addEventListener('click',function(){
+    const value=$('month3-start').value,base=new Date(parseDateInput(value)),status=$('month3-status');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(base.getTime())||dateKey(base.getTime())!==value||base.getDay()!==1){status.textContent='Selecciona un dilluns vàlid.';return;}
+    const records=read(KEY.scheduled,[]);let added=0,overlap=0;
+    MONTH3.days.forEach(day=>{
+      const date=new Date(base.getFullYear(),base.getMonth(),base.getDate()+day.offset,12),key=dateKey(date.getTime()),id='month3-'+value+'-'+day.offset;
+      if(records.some(r=>r.id===id))return;
+      if(records.some(r=>r.date===key))overlap++;
+      records.push({id,date:key,week:1,plan:JSON.parse(JSON.stringify(day))});added++;
+    });
+    if(added)write(KEY.scheduled,records);
+    status.textContent=added?'Afegits '+added+' entrenaments. No s’han marcat com a fets.'+(overlap?' Hi ha '+overlap+' dies amb un altre entrenament; revisa el calendari i no acumulis sessions.':''):'Aquestes tres sessions ja estan afegides.';
+    selectedCalendarDate=value;calendarYear=base.getFullYear();calendarMonth=base.getMonth();renderCalendar();
   });
   E.planEditorClose.addEventListener("click", closePlanEditor);
   E.savePlan.addEventListener("click", savePlan);

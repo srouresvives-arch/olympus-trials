@@ -1499,3 +1499,443 @@ const MESO_DEC = (() => {
   ];
   return {name:'BASE ATLÈTICA · DESEMBRE',days};
 })();
+
+/* Mes 3: exercicis i rondes transcrits de les tres captures de sessions (7, 9 i 11 de desembre).
+   Repeticions, temps, descansos i guies són orientatius, no dades de les captures. */
+const MONTH3 = (() => {
+  const rows = [
+  [
+    "day1",
+    "DL",
+    "MES 3 · FORÇA VERTICAL",
+    [
+      [
+        "A",
+        "MOBILITY",
+        2,
+        [
+          [
+            "Banded Ankle Mobility",
+            "8 / costat",
+            "Banda",
+            "Genoll endavant amb taló recolzat.",
+            "mob"
+          ],
+          [
+            "Hip internal rotation top 3",
+            "6 / costat",
+            "Terra",
+            "Rotació interna del maluc controlada; no forcis el rang.",
+            "mob"
+          ],
+          [
+            "shoulder mobility wall",
+            "8",
+            "Paret",
+            "Mou les espatlles sense arquejar la lumbar.",
+            "mob"
+          ]
+        ]
+      ],
+      [
+        "B",
+        "ACTIVATION",
+        2,
+        [
+          [
+            "Squat Iso push",
+            "15–20 s",
+            "Segons variant",
+            "Mantén una posició de squat còmoda amb tensió isomètrica; confirma la variant exacta.",
+            "iso"
+          ],
+          [
+            "Ab Wheel",
+            "5–8",
+            "Roda abdominal",
+            "Roda endavant només fins on puguis mantenir el tronc estable.",
+            "core"
+          ]
+        ]
+      ],
+      [
+        "C",
+        "STRENGTH 1",
+        3,
+        [
+          [
+            "Back Squat",
+            "4–6",
+            "Barra + rack",
+            "Baixa amb control i puja amb intenció ràpida, sense arribar a la fallada.",
+            "leg"
+          ],
+          [
+            "Approach jump",
+            "2–3",
+            "Espai lliure",
+            "Aproximació controlada, salt vertical i recepció estable; reset entre salts.",
+            "jump"
+          ],
+          [
+            "Pogo Jumps",
+            "8–12 contactes",
+            "Terra",
+            "Salts baixos i reactius amb contactes curts; atura si perds qualitat.",
+            "pogo"
+          ],
+          [
+            "Deadbug con peso isométrico",
+            "6 / costat",
+            "Pes lleuger",
+            "Mantén el pes estable mentre mous les cames; lumbar controlada.",
+            "core"
+          ]
+        ]
+      ],
+      [
+        "D",
+        "STRENGTH 2",
+        3,
+        [
+          [
+            "DB drop split squat",
+            "4–6 / cama",
+            "DB",
+            "Prioritza recepció i control en el split squat; confirma la variant amb el tècnic.",
+            "leg"
+          ],
+          [
+            "Hamstring Slide",
+            "6–8",
+            "Discs lliscants",
+            "Mantén malucs elevats i llisca els talons lentament.",
+            "leg"
+          ]
+        ]
+      ],
+      [
+        "E",
+        "UPPERBODY",
+        3,
+        [
+          [
+            "Close Grip Pull Up",
+            "4–6",
+            "Barra de dominades",
+            "Tracciona amb presa estreta sense balanceig; assistència si cal.",
+            "pull"
+          ],
+          [
+            "Medicine Ball Rainbow Slam split stance",
+            "4–6 / costat",
+            "Pilota medicinal",
+            "Trajectòria en arc amb posició dividida estable i espai segur.",
+            "power"
+          ],
+          [
+            "DB Pull Over",
+            "8–10",
+            "DB + banc",
+            "Baixa amb control dins un rang còmode d'espatlla.",
+            "pull"
+          ]
+        ]
+      ]
+    ]
+  ],
+  [
+    "day3",
+    "DC",
+    "MES 3 · UNILATERAL I ESTABILITAT",
+    [
+      [
+        "A",
+        "MOBILITY",
+        2,
+        [
+          [
+            "Hamstring leg lowering stretch",
+            "6 / costat",
+            "Terra",
+            "Baixa una cama lentament sense compensar amb la pelvis.",
+            "mob"
+          ],
+          [
+            "Single Leg Hinge with T Spine Rotation against Wall",
+            "6 / costat",
+            "Paret",
+            "Frontissa a una cama amb suport i rotació toràcica controlada.",
+            "mob"
+          ],
+          [
+            "Glute Bridge with feet on the wall",
+            "8",
+            "Paret",
+            "Eleva malucs amb peus a la paret i tronc estable.",
+            "mob"
+          ]
+        ]
+      ],
+      [
+        "B",
+        "ACTIVATION",
+        3,
+        [
+          [
+            "Staggered RDL 1DB contralateral",
+            "6–8 / cama",
+            "DB",
+            "Posició esglaonada, pesa a la mà contrària i maluc enrere.",
+            "leg"
+          ],
+          [
+            "Band Face Pull",
+            "10–12",
+            "Banda",
+            "Porta la banda cap a la cara amb espatlles controlades.",
+            "pull"
+          ]
+        ]
+      ],
+      [
+        "C",
+        "STRENGTH 1",
+        3,
+        [
+          [
+            "Barbell Step Ups",
+            "5–6 / cama",
+            "Barra + caixa estable",
+            "Puja amb la cama de suport, controla la baixada; càrrega moderada.",
+            "leg"
+          ],
+          [
+            "Step Up Jump",
+            "2–3 / cama",
+            "Caixa baixa estable",
+            "Impuls controlat i recepció estable; torna a preparar cada salt.",
+            "jump"
+          ],
+          [
+            "Iso Single Leg Calf raise Hold",
+            "15–20 s / cama",
+            "Suport estable",
+            "Mantén el taló elevat amb control i suport si cal.",
+            "iso"
+          ]
+        ]
+      ],
+      [
+        "D",
+        "STRENGTH 2",
+        3,
+        [
+          [
+            "KB Curtsy Lunge",
+            "6 / cama",
+            "KB",
+            "Pas creuat curt, pelvis estable i rang còmode.",
+            "leg"
+          ],
+          [
+            "Side Plank Hip Abduction (on knee)",
+            "6–8 / costat",
+            "Terra",
+            "Planxa lateral sobre genoll i eleva la cama superior sense girar la pelvis.",
+            "core"
+          ],
+          [
+            "Single Leg Plate Jump",
+            "2–3 / cama",
+            "Disc estable",
+            "Practica el salt i la recepció a una cama amb control; confirma la variant exacta.",
+            "jump"
+          ]
+        ]
+      ],
+      [
+        "E",
+        "UPPER BODY",
+        3,
+        [
+          [
+            "Single Arm DB Bench Press",
+            "8 / costat",
+            "DB + banc",
+            "Press unilateral sense rotar el tronc.",
+            "push"
+          ],
+          [
+            "High Plank Shoulder Tap",
+            "6–8 / costat",
+            "Terra",
+            "Toca l'espatlla contrària mantenint la pelvis estable.",
+            "core"
+          ],
+          [
+            "Single arm bench row",
+            "8 / costat",
+            "DB + banc",
+            "Rem unilateral amb suport i retorn controlat.",
+            "pull"
+          ]
+        ]
+      ]
+    ]
+  ],
+  [
+    "day4",
+    "DV",
+    "MES 3 · POTÈNCIA LATERAL",
+    [
+      [
+        "A",
+        "MOBILITY",
+        2,
+        [
+          [
+            "Box Pigeon Stretch",
+            "15–20 s / costat",
+            "Caixa",
+            "Estira el maluc en un rang còmode, sense pressionar el genoll.",
+            "mobtime"
+          ],
+          [
+            "Cossack Squat",
+            "5–6 / costat",
+            "Terra",
+            "Desplaça el pes lateralment amb control i rang tolerable.",
+            "mob"
+          ],
+          [
+            "Cat Cow",
+            "6–8",
+            "Terra",
+            "Mobilitza la columna lentament i respira.",
+            "mob"
+          ]
+        ]
+      ],
+      [
+        "B",
+        "ACTIVATION",
+        2,
+        [
+          [
+            "Jump Rope",
+            "20–30 s",
+            "Corda",
+            "Salts baixos i ritme fàcil, sense buscar fatiga.",
+            "pogoTime"
+          ],
+          [
+            "Press Pallof con desplazamiento lateral",
+            "5–6 / costat",
+            "Banda o politja",
+            "Desplaça't lateralment mantenint el tronc sense rotació.",
+            "core"
+          ]
+        ]
+      ],
+      [
+        "C",
+        "STRENGTH 1",
+        3,
+        [
+          [
+            "Explosive Lateral Lunge",
+            "4–6 / costat",
+            "Segons variant",
+            "Carrega lateralment amb control i torna amb intenció ràpida.",
+            "leg"
+          ],
+          [
+            "Lateral jump with rotation to 2 legs landing.",
+            "2–3 / costat",
+            "Espai lliure",
+            "Salta lateralment amb gir controlat i rep amb dos peus estables.",
+            "jump"
+          ],
+          [
+            "Medicine Ball Russian Twist",
+            "6–8 / costat",
+            "Pilota medicinal",
+            "Gira el tronc amb control i sense forçar la lumbar.",
+            "core"
+          ]
+        ]
+      ],
+      [
+        "D",
+        "STRENGTH 2",
+        3,
+        [
+          [
+            "Barbell Hip Thrust",
+            "6–8",
+            "Barra + banc",
+            "Estén els malucs sense hiperextensió lumbar.",
+            "leg"
+          ],
+          [
+            "Weighted Sissy Squat",
+            "5–6",
+            "Pes + suport",
+            "Només si està autoritzat i tolerat; rang curt, suport i càrrega lleugera.",
+            "leg"
+          ]
+        ]
+      ],
+      [
+        "E",
+        "UPPER BODY",
+        3,
+        [
+          [
+            "DB Push Press",
+            "5–6",
+            "DB",
+            "Impuls curt de cames i press controlat per sobre del cap.",
+            "push"
+          ],
+          [
+            "Alternating DB Hammer Curl",
+            "8 / costat",
+            "DB",
+            "Alterna braços sense balanceig, presa neutra.",
+            "pull"
+          ],
+          [
+            "Clapping Push Up",
+            "3–5",
+            "Terra",
+            "Flexió explosiva amb recepció controlada; variant inclinada si cal.",
+            "power"
+          ]
+        ]
+      ]
+    ]
+  ]
+];
+  const categories={mob:'Mobilitat',mobtime:'Mobilitat',iso:'Cames',core:'Core i carries',leg:'Cames',jump:'Plyo i agilitat',pogo:'Plyo i agilitat',pogoTime:'Plyo i agilitat',power:'Plyo i agilitat',push:'Tren superior · empenta',pull:'Tren superior · tracció'};
+  const timed=['iso','mobtime','pogoTime'];
+  const power=['jump','pogo','pogoTime','power'];
+  const trackFor=(kind,name)=>timed.includes(kind)?[['seconds','TEMPS','s']]:kind==='jump'?[[(name.includes('Lateral')?'distanceCm':'heightCm'),(name.includes('Lateral')?'DISTÀNCIA':'ALÇADA'),'cm']]:['mob','pogo','core'].includes(kind)?[]:null;
+  const days=rows.map(([id,num,title,blocks],dayIndex)=>({id,num,title,mesocycle:true,source:'month3',offset:dayIndex*2,subtitle:'5 blocs · rondes originals · dosi orientativa',exercises:blocks.flatMap(([letter,label,sets,items])=>items.map(([name,reps,equipment,cue,kind],i)=>{
+    const block=letter+' · '+label,roundRest=letter==='A'?30:letter==='B'?60:90,track=trackFor(kind,name),isPower=power.includes(kind);
+    return {name,sets,reps,equipment,cue,block,group:block+' · '+sets+' rondes',code:letter+(i+1),category:categories[kind],format:isPower?'plyometric quality':'circuit',rest:isPower?60:i===items.length-1?roundRest:0,roundRest,setup:'Prepara '+equipment+' i comprova que el moviment és tolerable.',steps:[cue],tempo:isPower?'Qualitat abans de fatiga; recupera entre intents.':'Execució controlada.',errors:'No forcis dolor, inestabilitat ni rangs no tolerats.',feel:'Control i qualitat de moviment.',progression:'Dosi orientativa. Confirma la prescripció original i ajusta segons tolerància i indicacions professionals.',...(track===null?{}:{track})};
+  }))}));
+  return {name:'MES 3 · 3 SESSIONS',days};
+})();
+/* Integració selectiva al mesocicle base: substitucions, no volum addicional. */
+for (const day of MESO_DEC.days) {
+  for (const ex of day.exercises) {
+    if(ex.name==='Dead bug') {ex.cue+=' Variant del mes 3: pes lleuger mantingut isomètricament si hi ha control.';ex.steps=[ex.cue];}
+    if(ex.name==='Ankle mobility knee to wall') {ex.cue+=' Opció: Banded Ankle Mobility amb tensió suau.';ex.steps=[ex.cue];}
+    if(ex.name==='Single-leg RDL supported') {ex.name='Staggered RDL 1DB contralateral';ex.cue='Posició esglaonada amb suport si cal; pesa a la mà contrària i maluc enrere.';ex.equipment='DB';ex.steps=[ex.cue];}
+    if(ex.name==='Cable face pull') {ex.name='Band Face Pull';ex.cue='Porta la banda cap a la cara sense elevar les espatlles.';ex.equipment='Banda';ex.steps=[ex.cue];}
+    if(day.num==='DL' && ex.name==='Single-leg calf raise') {ex.name='Iso Single Leg Calf raise Hold';ex.reps='15–20 s / cama';ex.cue='Mantén el taló elevat amb suport si cal.';ex.track=[['seconds','TEMPS','s']];ex.steps=[ex.cue];}
+    if(day.num==='DJ' && ex.name==='Side plank') {ex.cue+=' Opció: abducció de maluc sobre genoll amb pelvis estable.';ex.steps=[ex.cue];}
+  }
+}

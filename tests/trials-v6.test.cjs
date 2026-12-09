@@ -36,3 +36,18 @@ test('legacy active session and history survive V6 boot',()=>{const old={id:'old
 test('D3 reaction counters and plyo fields persist through history',()=>{const dom=boot(),w=dom.window,d=w.document;d.querySelector('[data-day="day3"]').click();d.getElementById('start-session').click();d.getElementById('skip-readiness').click();assert.ok(d.querySelector('[data-key="dropHeightCm"]'));assert.ok(d.querySelector('[data-key="jump1Cm"]'));const row=d.querySelector('[data-key="cuesLeft"]').closest('.set-row');[['cuesLeft','4'],['cuesRight','6'],['correctLeft','3'],['onTimeLeft','2']].forEach(([key,value])=>{const input=row.querySelector('[data-key="'+key+'"]');input.value=value;input.dispatchEvent(new w.Event('input',{bubbles:true}));});row.querySelector('.set-done').click();assert.match(d.querySelector('[data-summary-ex="5"]').textContent,/50.00%/);d.getElementById('finish-session').click();assert.equal(JSON.parse(w.localStorage.getItem('oat5.history'))[0].details[5].sets[0].onTimeLeft,'2');dom.window.close();});
 
 
+
+test('month 3 preserves 41 exercises, 15 blocks, round counts and schedules only three sessions',()=>{
+  const c=vm.createContext({});vm.runInContext(fs.readFileSync(root+'/data.js','utf8'),c);const m=vm.runInContext('MONTH3',c);
+  assert.equal(m.days.length,3);assert.equal(m.days.reduce((n,d)=>n+d.exercises.length,0),41);
+  assert.deepEqual(Array.from(m.days,d=>Array.from(new Set(d.exercises.map(e=>e.block)),b=>d.exercises.find(e=>e.block===b).sets)),[[2,2,3,3,3],[2,3,3,3,3],[2,2,3,3,3]]);
+  const dom=boot({'oat5.scheduled':[{id:'keep',date:'2026-12-01',plan:{title:'Keep'}}]}),w=dom.window,d=w.document;
+  d.querySelector('[data-screen="plans"]').click();assert.match(d.getElementById('month3-preview').textContent,/Clapping Push Up/);
+  d.getElementById('month3-add').click();d.getElementById('month3-add').click();
+  const scheduled=JSON.parse(w.localStorage.getItem('oat5.scheduled'));assert.equal(scheduled.length,4);assert.equal(scheduled[0].id,'keep');
+  assert.deepEqual(scheduled.slice(1).map(s=>s.date),['2026-12-07','2026-12-09','2026-12-11']);
+  d.querySelector('[data-screen="calendar"]').click();d.querySelector('[data-start-scheduled]').click();d.getElementById('skip-readiness').click();
+  const active=JSON.parse(w.localStorage.getItem('oat5.active'));assert.equal(active.planSnapshot.source,'month3');assert.equal(active.sets.length,37);
+  assert.match(d.getElementById('workout-content').textContent,/Approach jump/);assert.match(d.getElementById('workout-content').textContent,/UPPERBODY/);
+  assert.match(d.getElementById('session-pace-label').textContent,/MES 3/);dom.window.close();
+});
