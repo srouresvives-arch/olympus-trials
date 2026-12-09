@@ -1921,10 +1921,10 @@ const MONTH3 = (() => {
   const categories={mob:'Mobilitat',mobtime:'Mobilitat',iso:'Cames',core:'Core i carries',leg:'Cames',jump:'Plyo i agilitat',pogo:'Plyo i agilitat',pogoTime:'Plyo i agilitat',power:'Plyo i agilitat',push:'Tren superior · empenta',pull:'Tren superior · tracció'};
   const timed=['iso','mobtime','pogoTime'];
   const power=['jump','pogo','pogoTime','power'];
-  const trackFor=(kind,name)=>timed.includes(kind)?[['seconds','TEMPS','s']]:kind==='jump'?[[(name.includes('Lateral')?'distanceCm':'heightCm'),(name.includes('Lateral')?'DISTÀNCIA':'ALÇADA'),'cm']]:['mob','pogo','core'].includes(kind)?[]:null;
+  const trackFor=(kind,name)=>timed.includes(kind)?[['seconds','TEMPS','s']]:kind==='jump'?[[(name.includes('Lateral')?'distanceCm':'heightCm'),(name.includes('Lateral')?'DISTÀNCIA':'ALÇADA'),'cm']]:kind==='core'&&/peso|Medicine Ball|Pallof/i.test(name)?[['weight','KG','kg']]:['mob','pogo','core'].includes(kind)?[]:null;
   const days=rows.map(([id,num,title,blocks],dayIndex)=>({id,num,title,mesocycle:true,source:'month3',offset:dayIndex*2,subtitle:'5 blocs · rondes originals · dosi orientativa',exercises:blocks.flatMap(([letter,label,sets,items])=>items.map(([name,reps,equipment,cue,kind],i)=>{
     const block=letter+' · '+label,roundRest=letter==='A'?30:letter==='B'?60:90,track=trackFor(kind,name),isPower=power.includes(kind);
-    return {name,sets,reps,equipment,cue,block,group:block+' · '+sets+' rondes',code:letter+(i+1),category:categories[kind],format:isPower?'plyometric quality':'circuit',rest:isPower?60:i===items.length-1?roundRest:0,roundRest,setup:'Prepara '+equipment+' i comprova que el moviment és tolerable.',steps:[cue],tempo:isPower?'Qualitat abans de fatiga; recupera entre intents.':'Execució controlada.',errors:'No forcis dolor, inestabilitat ni rangs no tolerats.',feel:'Control i qualitat de moviment.',progression:'Dosi orientativa. Confirma la prescripció original i ajusta segons tolerància i indicacions professionals.',...(track===null?{}:{track})};
+    return {name,sets,reps,equipment,cue,block,group:block+' · '+sets+' rondes',code:letter+(i+1),category:categories[kind],format:isPower?'plyometric quality':'circuit',rest:i===items.length-1?roundRest:isPower?60:0,roundRest,setup:'Prepara '+equipment+' i comprova que el moviment és tolerable.',steps:[cue],tempo:isPower?'Qualitat abans de fatiga; recupera entre intents.':'Execució controlada.',errors:'No forcis dolor, inestabilitat ni rangs no tolerats.',feel:'Control i qualitat de moviment.',progression:'Dosi orientativa. Confirma la prescripció original i ajusta segons tolerància i indicacions professionals.',...(track===null?{}:{track})};
   }))}));
   return {name:'MES 3 · 3 SESSIONS',days};
 })();
@@ -1932,7 +1932,7 @@ const MONTH3 = (() => {
 for (const day of MESO_DEC.days) {
   for (const ex of day.exercises) {
     if(ex.name==='Dead bug') {ex.cue+=' Variant del mes 3: pes lleuger mantingut isomètricament si hi ha control.';ex.steps=[ex.cue];}
-    if(ex.name==='Ankle mobility knee to wall') {ex.cue+=' Opció: Banded Ankle Mobility amb tensió suau.';ex.steps=[ex.cue];}
+    if(ex.name==='Ankle mobility knee to wall' && !ex.cue.includes('Banded Ankle Mobility')) {ex.cue+=' Opció: Banded Ankle Mobility amb tensió suau.';ex.steps=[ex.cue];}
     if(ex.name==='Single-leg RDL supported') {ex.name='Staggered RDL 1DB contralateral';ex.cue='Posició esglaonada amb suport si cal; pesa a la mà contrària i maluc enrere.';ex.equipment='DB';ex.steps=[ex.cue];}
     if(ex.name==='Cable face pull') {ex.name='Band Face Pull';ex.cue='Porta la banda cap a la cara sense elevar les espatlles.';ex.equipment='Banda';ex.steps=[ex.cue];}
     if(day.num==='DL' && ex.name==='Single-leg calf raise') {ex.name='Iso Single Leg Calf raise Hold';ex.reps='15–20 s / cama';ex.cue='Mantén el taló elevat amb suport si cal.';ex.track=[['seconds','TEMPS','s']];ex.steps=[ex.cue];}
