@@ -1,51 +1,1991 @@
 const DAYS = [
-  {id:"day1",num:"01",title:"KNEE FORCE",subtitle:"Quad strength + full-body force + Z2",tone:"blue",exercises:[
-    ["Leg Extension Unilateral",3,"6-8 / cama","GENOLL + CAMA",60,"3 s baixant. Pujada potent. Controla el recorregut sense dolor creixent."],
-    ["Bulgarian Split Squat",3,"6-8 / cama","GENOLL + CAMA",60,"Genoll estable sobre el peu. Profunditat només si la controles."],
-    ["Seated Soleus Calf Raise",3,"10-12","GENOLL + CAMA",60,"Pausa curta a dalt. No rebotis al fons."],
-    ["Step-Down Lent",2,"8 / cama","GENOLL + CAMA",60,"Baixa lent. Genoll alineat amb el segon-tercer dit del peu."],
-    ["Tibialis Raise",2,"15-20","GENOLL + CAMA",45,"Talons fixos. Mou només el turmell."],
-    ["Weighted Pull-Up",3,"6-8","COS SENCER",60,"Reps netes. No afegeixis llast si perds rang."],
-    ["DB Incline Bench",3,"8-10","COS SENCER",60,"Escàpules estables. Baixa controlat."],
-    ["Chest-Supported Row",3,"8-10","COS SENCER",60,"Pausa lleu al final del rem."],
-    ["Half-Kneeling Landmine Press",2,"8 / costat","COS SENCER",60,"Gluti actiu. No compensis amb lumbar."],
-    ["Farmer Carry",2,"30-40 m","COS SENCER",60,"Alt i compacte. Passos curts."],
-    ["Bike Z2",1,"20-25 min","MOTOR",0,"RPE 3-4. Conversa possible."]
-  ]},
-  {id:"day2",num:"02",title:"POSTERIOR + LATERAL",subtitle:"Hamstrings, adductors, control lateral + intervals",tone:"coral",exercises:[
-    ["Nordic Hamstring",3,"4-6","GENOLL + CAMA",60,"Frena la caiguda. Para abans de perdre la línia."],
-    ["Copenhagen Plank",3,"20-30 s / costat","GENOLL + CAMA",60,"Pelvis alta i estable."],
-    ["Lateral Step-Down",3,"8 / cama","GENOLL + CAMA",60,"Controla pelvis i genoll abans de buscar profunditat."],
-    ["Single-Leg RDL",3,"8 / cama","GENOLL + CAMA",60,"Maluc enrere, peu trípode, pelvis estable."],
-    ["Standing Calf Raise Unilateral",3,"10-12 / cama","GENOLL + CAMA",45,"Pausa a dalt. Control a baix."],
-    ["Med-Ball Slam",3,"6","COS SENCER",60,"Cada rep explosiva. Reset complet."],
-    ["Chin-Up",3,"6-8","COS SENCER",60,"Sense balanceig."],
-    ["DB Bench Press",3,"8-10","COS SENCER",60,"Pressiona ràpid, baixa controlat."],
-    ["Landmine Rotational Press",2,"8 / costat","COS SENCER",60,"Rota des de terra i maluc."],
-    ["Suitcase Carry",2,"30 m / costat","COS SENCER",60,"No t'inclinis."],
-    ["Bike / Rower Intervals",4,"3' fort + 2' suau","MOTOR",0,"RPE 7-8 als blocs forts. Potent però repetible."]
-  ]},
-  {id:"day3",num:"03",title:"SPRING",subtitle:"Elasticitat, landings + running",tone:"yellow",exercises:[
-    ["Pogos",3,"15 contactes","GENOLL + CAMA",60,"Contacte curt amb terra. Para si perds ritme o control."],
-    ["Snap-Down",3,"4","GENOLL + CAMA",60,"Clava la recepció amb turmell, genoll i maluc alineats."],
-    ["Countermovement Jump",4,"3","GENOLL + CAMA",120,"Màxima intenció. Descansa prou per mantenir alçada i velocitat."],
-    ["Lateral Bound + Stick",3,"3 / costat","GENOLL + CAMA",90,"Comença al 70-80%. Domina la recepció abans de buscar distància."],
-    ["Med-Ball Chest Throw",2,"5","COS SENCER",60,"Llançament violent. Reset complet entre reps."],
-    ["Explosive Push-Up",2,"5","COS SENCER",60,"Para abans que baixi clarament la velocitat."],
-    ["Pull-Up",3,"6-8","COS SENCER",60,"Mateix rang a totes les reps."],
-    ["Landmine Rotational Press",2,"6 / costat","COS SENCER",60,"Peus i maluc inicien."],
-    ["Run / Walk",5,"4' run + 1' walk","MOTOR",0,"Running fàcil. Progressa només si el genoll respon bé l'endemà."]
-  ]},
-  {id:"day4",num:"04",title:"BRAKE + ATHLETE",subtitle:"Unilateral, frenada + repeated power",tone:"pink",exercises:[
-    ["Step-Up + Knee Drive",3,"6 / cama","GENOLL + CAMA",60,"Puja fort i acaba estable."],
-    ["Reverse Sled Drag",3,"20-30 m","GENOLL + CAMA",60,"Tronc alt. Tensió constant."],
-    ["Single-Leg Calf Raise",3,"10 / cama","GENOLL + CAMA",45,"Recorregut complet. Sense rebot."],
-    ["Acceleration → Brake",3,"3 reps","GENOLL + CAMA",90,"5-7 m i frena en 2-3 passos. Qualitat abans de velocitat."],
-    ["Lateral Shuffle → Stick",3,"3 / costat","GENOLL + CAMA",90,"Desplaça i clava. Pelvis i genoll controlats."],
-    ["Trap-Bar Deadlift",3,"5","COS SENCER",75,"RPE 7. Barra ràpida, posició sòlida."],
-    ["Dips",3,"6-10","COS SENCER",60,"Rang que puguis controlar."],
-    ["Pull-Ups",3,"6-8","COS SENCER",60,"No persegueixis fallo muscular."],
-    ["Heavy Sled Push",2,"20 m","COS SENCER",60,"Passos potents. No perdis angle de tronc."],
-    ["AirBike / Bike Intervals",8,"1' fort + 1' recuperació","MOTOR",0,"RPE 8, repetible. L'última ronda ha de continuar sent forta."]
-  ]}
-].map(function(d){d.exercises=d.exercises.map(function(x){return{name:x[0],sets:x[1],reps:x[2],block:x[3],rest:x[4],cue:x[5]}});return d;});
+  {
+    "id": "day1",
+    "num": "01",
+    "title": "FORCE / MAN MAKER",
+    "tone": "blue",
+    "exercises": [
+      {
+        "name": "CMJ → Stick",
+        "sets": 3,
+        "reps": "5",
+        "block": "GENOLL + CAMA",
+        "group": "Plyo quality",
+        "rest": 60,
+        "format": "plyometric quality",
+        "cue": "Flexiona malucs/genolls → salta vertical explosiu → aterra i aguanta 2 s.",
+        "equipment": "Terra lliure",
+        "setup": "Prepara Terra lliure i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Flexiona malucs/genolls",
+          "salta vertical explosiu",
+          "aterra i aguanta 2 s."
+        ],
+        "tempo": "Explosiu; reset curt i aterratge controlat. Qualitat abans de fatiga.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Contacte reactiu i recepció estable.",
+        "progression": "Augmenta distància/alçada només mantenint la mateixa qualitat.",
+        "track": [
+          [
+            "heightCm",
+            "Jump height",
+            "cm"
+          ]
+        ],
+        "code": "D1.1",
+        "roundRest": 60
+      },
+      {
+        "name": "Broad Jump → Stick",
+        "sets": 3,
+        "reps": "5",
+        "block": "GENOLL + CAMA",
+        "group": "Plyo quality",
+        "rest": 60,
+        "format": "plyometric quality",
+        "cue": "Carrega malucs → salta endavant → aterra amb dos peus i aguanta 2 s.",
+        "equipment": "Terra i cinta mètrica",
+        "setup": "Prepara Terra i cinta mètrica i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Carrega malucs",
+          "salta endavant",
+          "aterra amb dos peus i aguanta 2 s."
+        ],
+        "tempo": "Explosiu; reset curt i aterratge controlat. Qualitat abans de fatiga.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Contacte reactiu i recepció estable.",
+        "progression": "Augmenta distància/alçada només mantenint la mateixa qualitat.",
+        "track": [
+          [
+            "distanceCm",
+            "Jump distance",
+            "cm"
+          ]
+        ],
+        "code": "D1.2",
+        "roundRest": 60
+      },
+      {
+        "name": "Bulgarian Split Squat",
+        "sets": 4,
+        "reps": "8 / cama",
+        "block": "GENOLL + CAMA",
+        "group": "Leg circuit",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Peu posterior al banc → baixa amb el peu davanter estable → puja sense impulsar-te amb la cama del darrere.",
+        "equipment": "Banc + DB",
+        "setup": "Prepara Banc + DB i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Peu posterior al banc",
+          "baixa amb el peu davanter estable",
+          "puja sense impulsar-te amb la cama del darrere."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D1.3",
+        "roundRest": 60
+      },
+      {
+        "name": "Leg Extension Unilateral",
+        "sets": 3,
+        "reps": "10 / cama",
+        "block": "GENOLL + CAMA",
+        "group": "Leg circuit",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Alinea eix de màquina amb genoll → estén una cama → baixa en 3 s.",
+        "equipment": "Màquina leg extension",
+        "setup": "Prepara Màquina leg extension i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Alinea eix de màquina amb genoll",
+          "estén una cama",
+          "baixa en 3 s."
+        ],
+        "tempo": "3 s excèntrica; pujada potent.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D1.4",
+        "roundRest": 60
+      },
+      {
+        "name": "Seated Soleus Calf Raise",
+        "sets": 3,
+        "reps": "10",
+        "block": "GENOLL + CAMA",
+        "group": "Leg circuit",
+        "rest": 60,
+        "format": "circuit",
+        "cue": "Genolls flexionats → puja talons amb càrrega → pausa a dalt → baixa controlat.",
+        "equipment": "Màquina soleus",
+        "setup": "Prepara Màquina soleus i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Genolls flexionats",
+          "puja talons amb càrrega",
+          "pausa a dalt",
+          "baixa controlat."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D1.5",
+        "roundRest": 60
+      },
+      {
+        "name": "Bike V6 Intervals · 1 min fort / 1 min controlat · final moderat",
+        "sets": 22,
+        "reps": "30 min",
+        "block": "MOTOR",
+        "group": "Cardio",
+        "rest": 0,
+        "format": "straight",
+        "cue": "Ajusta seient/resistència abans → entrada progressiva → alterna intensitats sense baixar de la màquina → final prescrit.",
+        "equipment": "Bike",
+        "setup": "Prepara Bike i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Ajusta seient/resistència abans",
+          "entrada progressiva",
+          "alterna intensitats sense baixar de la màquina",
+          "final prescrit."
+        ],
+        "tempo": "Hard potent però repetible; chill/controlat continua actiu.",
+        "errors": "No introdueixis descans extra ni comptis la distància acumulada com si fos de cada interval.",
+        "feel": "Hard exigent; chill sostenible. Registra la diferència de distància del marcador entre inici i final de cada interval.",
+        "progression": "Compara intervals de la mateixa durada i màquina. Augmenta rendiment mantenint regularitat.",
+        "machine": "Bike",
+        "intervals": [
+          {
+            "intervalType": "Warm-up",
+            "durationSec": 300
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 1
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 60,
+            "round": 1
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 2
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 60,
+            "round": 2
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 3
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 60,
+            "round": 3
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 4
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 60,
+            "round": 4
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 5
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 60,
+            "round": 5
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 6
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 60,
+            "round": 6
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 7
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 60,
+            "round": 7
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 8
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 60,
+            "round": 8
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 9
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 60,
+            "round": 9
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 10
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 60,
+            "round": 10
+          },
+          {
+            "intervalType": "Final",
+            "durationSec": 300
+          }
+        ],
+        "code": "D1.6",
+        "roundRest": 60
+      },
+      {
+        "name": "Man Maker",
+        "sets": 3,
+        "reps": "8",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Push-up → renegade row esquerra/dreta → DB clean → squat → press; tot això és 1 rep.",
+        "equipment": "2 DB hexagonals",
+        "setup": "Prepara 2 DB hexagonals i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Push-up",
+          "renegade row esquerra/dreta",
+          "DB clean",
+          "squat",
+          "press; tot això és 1 rep."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D1.7",
+        "roundRest": 60
+      },
+      {
+        "name": "Landmine Squat → Rotational Press",
+        "sets": 3,
+        "reps": "10 / costat",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Barra al pit → squat → puja rotant peus/maluc → press diagonal.",
+        "equipment": "Landmine",
+        "setup": "Prepara Landmine i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Barra al pit",
+          "squat",
+          "puja rotant peus/maluc",
+          "press diagonal."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D1.8",
+        "roundRest": 60
+      },
+      {
+        "name": "DB Hammer Curl → Arnold Press",
+        "sets": 3,
+        "reps": "10",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Curl amb presa neutra → gira a rack → Arnold press → baixa controlat.",
+        "equipment": "2 DB",
+        "setup": "Prepara 2 DB i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Curl amb presa neutra",
+          "gira a rack",
+          "Arnold press",
+          "baixa controlat."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D1.9",
+        "roundRest": 60
+      },
+      {
+        "name": "Heavy Farmer Carry",
+        "sets": 3,
+        "reps": "40–50 m",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 60,
+        "format": "circuit",
+        "cue": "Aixeca dos pesos → camina alt amb passos curts → deixa’ls controladament.",
+        "equipment": "2 DB / kettlebells",
+        "setup": "Prepara 2 DB / kettlebells i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Aixeca dos pesos",
+          "camina alt amb passos curts",
+          "deixa’ls controladament."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D1.10",
+        "roundRest": 60
+      },
+      {
+        "name": "Single-arm DB Snatch → Overhead Reverse Lunge",
+        "sets": 3,
+        "reps": "10 / costat",
+        "block": "COS SENCER",
+        "group": "Variant opcional · substitueix Landmine Squat → Rotational Press",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Variant en lloc del Landmine Squat → Rotational Press; no afegir tots dos al mateix circuit.",
+        "equipment": "1 DB",
+        "setup": "Prepara 1 DB i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "DB des de terra amb impuls de maluc",
+          "fixa overhead",
+          "pas enrere en lunge",
+          "torna dret amb braç estable."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "optional": true,
+        "code": "D1.11",
+        "roundRest": 60
+      }
+    ],
+    "version": 6,
+    "subtitle": "V6 · 30 min cames/plyo · 30 min cardio · 30 min full body"
+  },
+  {
+    "id": "day2",
+    "num": "02",
+    "title": "THE COMPLEX",
+    "tone": "coral",
+    "exercises": [
+      {
+        "name": "Skater Hop → Vertical Jump → Stick",
+        "sets": 3,
+        "reps": "6 / costat",
+        "block": "GENOLL + CAMA",
+        "group": "Plyo quality",
+        "rest": 60,
+        "format": "plyometric quality",
+        "cue": "Salta lateral a l’altra cama → immediatament salta vertical sobre aquella cama → aterra i aguanta → alterna costat.",
+        "equipment": "Terra lliure",
+        "setup": "Prepara Terra lliure i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Salta lateral a l’altra cama",
+          "immediatament salta vertical sobre aquella cama",
+          "aterra i aguanta",
+          "alterna costat."
+        ],
+        "tempo": "Explosiu; reset curt i aterratge controlat. Qualitat abans de fatiga.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Contacte reactiu i recepció estable.",
+        "progression": "Augmenta distància/alçada només mantenint la mateixa qualitat.",
+        "code": "D2.1",
+        "roundRest": 60
+      },
+      {
+        "name": "Single-Leg RDL → Reverse Lunge → Knee Drive",
+        "sets": 3,
+        "reps": "10 / cama",
+        "block": "GENOLL + CAMA",
+        "group": "Leg circuit",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Peu estable i maluc enrere en RDL → torna dret → mateixa cama mòbil fa pas enrere → impulsa genoll amunt.",
+        "equipment": "DB",
+        "setup": "Prepara DB i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Peu estable i maluc enrere en RDL",
+          "torna dret",
+          "mateixa cama mòbil fa pas enrere",
+          "impulsa genoll amunt."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D2.2",
+        "roundRest": 60
+      },
+      {
+        "name": "Lateral Lunge carregat",
+        "sets": 3,
+        "reps": "10 / costat",
+        "block": "GENOLL + CAMA",
+        "group": "Leg circuit",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Pas lateral → maluc enrere sobre cama flexionada → empeny terra i torna al centre.",
+        "equipment": "DB",
+        "setup": "Prepara DB i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Pas lateral",
+          "maluc enrere sobre cama flexionada",
+          "empeny terra i torna al centre."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D2.3",
+        "roundRest": 60
+      },
+      {
+        "name": "Nordic Hamstring",
+        "sets": 3,
+        "reps": "6–8",
+        "block": "GENOLL + CAMA",
+        "group": "Leg circuit",
+        "rest": 60,
+        "format": "circuit",
+        "cue": "Fixació segura de turmells → cos recte des dels genolls → frena baixada → ajuda amb mans o banda per tornar.",
+        "equipment": "Suport fix de turmells + coixí",
+        "setup": "Prepara Suport fix de turmells + coixí i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Fixació segura de turmells",
+          "cos recte des dels genolls",
+          "frena baixada",
+          "ajuda amb mans o banda per tornar."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D2.4",
+        "roundRest": 60
+      },
+      {
+        "name": "Rower V6 Intervals",
+        "sets": 18,
+        "reps": "30 min",
+        "block": "MOTOR",
+        "group": "Cardio",
+        "rest": 0,
+        "format": "straight",
+        "cue": "Ajusta seient/resistència abans → entrada progressiva → alterna intensitats sense baixar de la màquina → final prescrit.",
+        "equipment": "Rower",
+        "setup": "Prepara Rower i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Ajusta seient/resistència abans",
+          "entrada progressiva",
+          "alterna intensitats sense baixar de la màquina",
+          "final prescrit."
+        ],
+        "tempo": "Hard potent però repetible; chill/controlat continua actiu.",
+        "errors": "No introdueixis descans extra ni comptis la distància acumulada com si fos de cada interval.",
+        "feel": "Hard exigent; chill sostenible. Registra la diferència de distància del marcador entre inici i final de cada interval.",
+        "progression": "Compara intervals de la mateixa durada i màquina. Augmenta rendiment mantenint regularitat.",
+        "machine": "Rower",
+        "intervals": [
+          {
+            "intervalType": "Warm-up",
+            "durationSec": 300
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 1
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 1
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 2
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 2
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 3
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 3
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 4
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 4
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 5
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 5
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 6
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 6
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 7
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 7
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 8
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 60,
+            "round": 8
+          },
+          {
+            "intervalType": "Final",
+            "durationSec": 60
+          }
+        ],
+        "code": "D2.5",
+        "roundRest": 60
+      },
+      {
+        "name": "Deadlift → Hang Clean → Front Squat → Push Press",
+        "sets": 3,
+        "reps": "8",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Deadlift → hang clean a rack → front squat → push press; seqüència completa = 1 rep.",
+        "equipment": "Barra o 2 DB",
+        "setup": "Prepara Barra o 2 DB i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Deadlift",
+          "hang clean a rack",
+          "front squat",
+          "push press; seqüència completa = 1 rep."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Comença 3×8; càrrega limitada pel clean/press, no pel deadlift.",
+        "code": "D2.6",
+        "roundRest": 90
+      },
+      {
+        "name": "Heavy Cable/Sled Rope Pull",
+        "sets": 3,
+        "reps": "10–15 tirades",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Tronc estable → estira corda mà sobre mà → retorna controlant tensió.",
+        "equipment": "Cable amb corda o sled + corda",
+        "setup": "Prepara Cable amb corda o sled + corda i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Tronc estable",
+          "estira corda mà sobre mà",
+          "retorna controlant tensió."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D2.7",
+        "roundRest": 90
+      },
+      {
+        "name": "Weighted Dips",
+        "sets": 3,
+        "reps": "10",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Suport en paral·leles → baixa dins rang controlat → estén braços sense balanceig.",
+        "equipment": "Paral·leles + llast",
+        "setup": "Prepara Paral·leles + llast i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Suport en paral·leles",
+          "baixa dins rang controlat",
+          "estén braços sense balanceig."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D2.8",
+        "roundRest": 90
+      },
+      {
+        "name": "Heavy Front-Rack Carry",
+        "sets": 3,
+        "reps": "30–40 m",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 90,
+        "format": "circuit",
+        "cue": "Clean a rack → colzes alts i abdomen actiu → camina amb passos curts.",
+        "equipment": "2 DB / kettlebells",
+        "setup": "Prepara 2 DB / kettlebells i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Clean a rack",
+          "colzes alts i abdomen actiu",
+          "camina amb passos curts."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D2.9",
+        "roundRest": 90
+      }
+    ],
+    "version": 6,
+    "subtitle": "V6 · 30 min cames/plyo · 30 min cardio · 30 min full body"
+  },
+  {
+    "id": "day3",
+    "num": "03",
+    "title": "SPRING / REACTION",
+    "tone": "yellow",
+    "exercises": [
+      {
+        "name": "Pogos reactius",
+        "sets": 3,
+        "reps": "20",
+        "block": "GENOLL + CAMA",
+        "group": "Plyo quality",
+        "rest": 60,
+        "format": "plyometric quality",
+        "cue": "Turmells actius → petits salts seguits → contacte curt, genolls suaus.",
+        "equipment": "Terra",
+        "setup": "Prepara Terra i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Turmells actius",
+          "petits salts seguits",
+          "contacte curt, genolls suaus."
+        ],
+        "tempo": "Explosiu; reset curt i aterratge controlat. Qualitat abans de fatiga.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Contacte reactiu i recepció estable.",
+        "progression": "Augmenta distància/alçada només mantenint la mateixa qualitat.",
+        "code": "D3.1",
+        "roundRest": 60
+      },
+      {
+        "name": "Depth Drop → Vertical Jump",
+        "sets": 3,
+        "reps": "5",
+        "block": "GENOLL + CAMA",
+        "group": "Plyo quality",
+        "rest": 60,
+        "format": "plyometric quality",
+        "cue": "Deixa’t caure sense saltar del suport → contacte curt amb dos peus → salt vertical immediat → recepció estable.",
+        "equipment": "Caixa estable",
+        "setup": "Prepara Caixa estable i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Deixa’t caure sense saltar del suport",
+          "contacte curt amb dos peus",
+          "salt vertical immediat",
+          "recepció estable."
+        ],
+        "tempo": "Explosiu; reset curt i aterratge controlat. Qualitat abans de fatiga.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Contacte reactiu i recepció estable.",
+        "progression": "Augmenta distància/alçada només mantenint la mateixa qualitat.",
+        "track": [
+          [
+            "dropHeightCm",
+            "Drop height (cm)",
+            "cm"
+          ],
+          [
+            "heightCm",
+            "Jump height optional",
+            "cm"
+          ]
+        ],
+        "code": "D3.2",
+        "roundRest": 60
+      },
+      {
+        "name": "Broad Jump → immediate second Broad Jump",
+        "sets": 3,
+        "reps": "4+4",
+        "block": "GENOLL + CAMA",
+        "group": "Plyo quality",
+        "rest": 60,
+        "format": "plyometric quality",
+        "cue": "Primer salt endavant → aterra i impulsa immediatament segon salt → stick final; 4 parelles.",
+        "equipment": "Terra + cinta mètrica",
+        "setup": "Prepara Terra + cinta mètrica i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Primer salt endavant",
+          "aterra i impulsa immediatament segon salt",
+          "stick final; 4 parelles."
+        ],
+        "tempo": "Explosiu; reset curt i aterratge controlat. Qualitat abans de fatiga.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Contacte reactiu i recepció estable.",
+        "progression": "Augmenta distància/alçada només mantenint la mateixa qualitat.",
+        "track": [
+          [
+            "jump1Cm",
+            "Jump 1 distance",
+            "cm"
+          ],
+          [
+            "jump2Cm",
+            "Jump 2 distance",
+            "cm"
+          ]
+        ],
+        "code": "D3.3",
+        "roundRest": 60
+      },
+      {
+        "name": "Lateral Bound → rebound opposite side",
+        "sets": 3,
+        "reps": "5 / costat",
+        "block": "GENOLL + CAMA",
+        "group": "Plyo quality",
+        "rest": 60,
+        "format": "plyometric quality",
+        "cue": "Salta lateral a una cama → rebota immediatament al costat contrari → mantén pelvis alineada.",
+        "equipment": "Terra",
+        "setup": "Prepara Terra i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Salta lateral a una cama",
+          "rebota immediatament al costat contrari",
+          "mantén pelvis alineada."
+        ],
+        "tempo": "Explosiu; reset curt i aterratge controlat. Qualitat abans de fatiga.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Contacte reactiu i recepció estable.",
+        "progression": "Augmenta distància/alçada només mantenint la mateixa qualitat.",
+        "code": "D3.4",
+        "roundRest": 60
+      },
+      {
+        "name": "Single-Leg Hop → Stick",
+        "sets": 3,
+        "reps": "5 / cama",
+        "block": "GENOLL + CAMA",
+        "group": "Plyo quality",
+        "rest": 60,
+        "format": "plyometric quality",
+        "cue": "Salta endavant amb una cama → aterra sobre la mateixa → aguanta 2 s abans de repetir.",
+        "equipment": "Terra",
+        "setup": "Prepara Terra i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Salta endavant amb una cama",
+          "aterra sobre la mateixa",
+          "aguanta 2 s abans de repetir."
+        ],
+        "tempo": "Explosiu; reset curt i aterratge controlat. Qualitat abans de fatiga.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Contacte reactiu i recepció estable.",
+        "progression": "Augmenta distància/alçada només mantenint la mateixa qualitat.",
+        "code": "D3.5",
+        "roundRest": 60
+      },
+      {
+        "name": "Olympus Reaction Grid",
+        "sets": 3,
+        "reps": "10 cues",
+        "block": "GENOLL + CAMA",
+        "group": "Reaction quality",
+        "rest": 60,
+        "format": "plyometric quality",
+        "cue": "1.0 s per arribar + fins a 2.0 s per tornar. Registre manual: cap sensor mesura l’arribada. On time compta només arribada a la direcció correcta.",
+        "equipment": "Mòbil + 4 marques",
+        "setup": "Prepara Mòbil + 4 marques i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Centre marcat",
+          "respon Left/Right/Front/Back",
+          "arriba al target",
+          "torna al centre abans del següent cue."
+        ],
+        "tempo": "Explosiu; reset curt i aterratge controlat. Qualitat abans de fatiga.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Contacte reactiu i recepció estable.",
+        "progression": "Augmenta distància/alçada només mantenint la mateixa qualitat.",
+        "reaction": true,
+        "code": "D3.6",
+        "roundRest": 60
+      },
+      {
+        "name": "Treadmill V6 Intervals",
+        "sets": 11,
+        "reps": "30 min",
+        "block": "MOTOR",
+        "group": "Cardio",
+        "rest": 0,
+        "format": "straight",
+        "cue": "5 min build → alterna hard / float jog sense parar la cinta; inclou el canvi de velocitat dins de l’interval.",
+        "equipment": "Treadmill",
+        "setup": "Prepara Treadmill i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "5 min build",
+          "alterna hard / float jog sense parar la cinta; inclou el canvi de velocitat dins de l’interval."
+        ],
+        "tempo": "Hard potent però repetible; chill/controlat continua actiu.",
+        "errors": "No introdueixis descans extra ni comptis la distància acumulada com si fos de cada interval.",
+        "feel": "Hard exigent; chill sostenible. Registra la diferència de distància del marcador entre inici i final de cada interval.",
+        "progression": "Compara intervals de la mateixa durada i màquina. Augmenta rendiment mantenint regularitat.",
+        "machine": "Treadmill",
+        "intervals": [
+          {
+            "intervalType": "Warm-up",
+            "durationSec": 300
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 180,
+            "round": 1
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 1
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 180,
+            "round": 2
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 2
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 180,
+            "round": 3
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 3
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 180,
+            "round": 4
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 4
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 180,
+            "round": 5
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 5
+          }
+        ],
+        "code": "D3.7",
+        "roundRest": 60
+      },
+      {
+        "name": "Landmine Clean → Rotational Press",
+        "sets": 3,
+        "reps": "10 / costat",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Clean de landmine a espatlla → impulsa amb peus/maluc → press diagonal amb rotació controlada.",
+        "equipment": "Landmine",
+        "setup": "Prepara Landmine i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Clean de landmine a espatlla",
+          "impulsa amb peus/maluc",
+          "press diagonal amb rotació controlada."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D3.8",
+        "roundRest": 60
+      },
+      {
+        "name": "DB Renegade Row → Push-Up",
+        "sets": 3,
+        "reps": "10 complexes",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Planxa sobre DB estables → rem esquerra i dreta → push-up; tot = 1 complex.",
+        "equipment": "2 DB hexagonals",
+        "setup": "Prepara 2 DB hexagonals i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Planxa sobre DB estables",
+          "rem esquerra i dreta",
+          "push-up; tot = 1 complex."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D3.9",
+        "roundRest": 60
+      },
+      {
+        "name": "DB Hammer Curl → Push Press",
+        "sets": 3,
+        "reps": "10",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Hammer curl a rack → dip curt → impulsa DB overhead → baixa a rack i reinicia.",
+        "equipment": "2 DB",
+        "setup": "Prepara 2 DB i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Hammer curl a rack",
+          "dip curt",
+          "impulsa DB overhead",
+          "baixa a rack i reinicia."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D3.10",
+        "roundRest": 60
+      },
+      {
+        "name": "Plate Ground-to-Overhead → Overhead Hold",
+        "sets": 3,
+        "reps": "10; última hold 20–30 s",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Disc des de terra → extensió de maluc → porta overhead → a la última rep mantén 20–30 s.",
+        "equipment": "Disc",
+        "setup": "Prepara Disc i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Disc des de terra",
+          "extensió de maluc",
+          "porta overhead",
+          "a la última rep mantén 20–30 s."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "track": [
+          [
+            "weight",
+            "Load",
+            "kg"
+          ],
+          [
+            "seconds",
+            "Final hold",
+            "s"
+          ]
+        ],
+        "code": "D3.11",
+        "roundRest": 60
+      },
+      {
+        "name": "Suitcase Carry pesat",
+        "sets": 3,
+        "reps": "30–40 m / costat",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 60,
+        "format": "circuit",
+        "cue": "Pes a una mà → camina sense inclinar tronc → canvia de mà i repeteix.",
+        "equipment": "1 DB / kettlebell",
+        "setup": "Prepara 1 DB / kettlebell i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Pes a una mà",
+          "camina sense inclinar tronc",
+          "canvia de mà i repeteix."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D3.12",
+        "roundRest": 60
+      }
+    ],
+    "version": 6,
+    "subtitle": "V6 · 30 min cames/plyo · 30 min cardio · 30 min full body"
+  },
+  {
+    "id": "day4",
+    "num": "04",
+    "title": "BRAKE + ATHLETE",
+    "tone": "pink",
+    "exercises": [
+      {
+        "name": "Drop Landing → Lateral Bound",
+        "sets": 3,
+        "reps": "5 / costat",
+        "block": "GENOLL + CAMA",
+        "group": "Brake quality",
+        "rest": 60,
+        "format": "plyometric quality",
+        "cue": "Deixa’t caure d’un suport baix → absorbeix recepció → impulsa salt lateral → clava recepció.",
+        "equipment": "Caixa + espai lateral",
+        "setup": "Prepara Caixa + espai lateral i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Deixa’t caure d’un suport baix",
+          "absorbeix recepció",
+          "impulsa salt lateral",
+          "clava recepció."
+        ],
+        "tempo": "Explosiu; reset curt i aterratge controlat. Qualitat abans de fatiga.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Contacte reactiu i recepció estable.",
+        "progression": "Augmenta distància/alçada només mantenint la mateixa qualitat.",
+        "code": "D4.1",
+        "roundRest": 60
+      },
+      {
+        "name": "Acceleration → Hard Brake",
+        "sets": 4,
+        "reps": "3",
+        "block": "GENOLL + CAMA",
+        "group": "Brake quality",
+        "rest": 60,
+        "format": "plyometric quality",
+        "cue": "Accelera 5–7 m → baixa centre de gravetat → frena en 2–3 passos → reset.",
+        "equipment": "Passadís lliure 5–7 m",
+        "setup": "Prepara Passadís lliure 5–7 m i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Accelera 5–7 m",
+          "baixa centre de gravetat",
+          "frena en 2–3 passos",
+          "reset."
+        ],
+        "tempo": "Explosiu; reset curt i aterratge controlat. Qualitat abans de fatiga.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Contacte reactiu i recepció estable.",
+        "progression": "Augmenta distància/alçada només mantenint la mateixa qualitat.",
+        "code": "D4.2",
+        "roundRest": 60
+      },
+      {
+        "name": "Lateral Shuffle → Brake → Re-acceleration",
+        "sets": 3,
+        "reps": "3 / costat",
+        "block": "GENOLL + CAMA",
+        "group": "Brake quality",
+        "rest": 60,
+        "format": "plyometric quality",
+        "cue": "Shuffle lateral → frena amb peu exterior → reaccelera al sentit contrari → reset.",
+        "equipment": "Espai lateral lliure",
+        "setup": "Prepara Espai lateral lliure i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Shuffle lateral",
+          "frena amb peu exterior",
+          "reaccelera al sentit contrari",
+          "reset."
+        ],
+        "tempo": "Explosiu; reset curt i aterratge controlat. Qualitat abans de fatiga.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Contacte reactiu i recepció estable.",
+        "progression": "Augmenta distància/alçada només mantenint la mateixa qualitat.",
+        "code": "D4.3",
+        "roundRest": 60
+      },
+      {
+        "name": "Heavy Step-Up → Knee Drive",
+        "sets": 3,
+        "reps": "10 / cama",
+        "block": "GENOLL + CAMA",
+        "group": "Leg circuit",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Peu complet sobre caixa → puja amb cama de suport → genoll contrari amunt → baixa controlat.",
+        "equipment": "Caixa + DB",
+        "setup": "Prepara Caixa + DB i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Peu complet sobre caixa",
+          "puja amb cama de suport",
+          "genoll contrari amunt",
+          "baixa controlat."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D4.4",
+        "roundRest": 60
+      },
+      {
+        "name": "Reverse Sled Drag",
+        "sets": 3,
+        "reps": "30 m",
+        "block": "GENOLL + CAMA",
+        "group": "Leg circuit",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Agafa corretges → camina enrere amb tronc alt → mantén tensió contínua.",
+        "equipment": "Sled + corretges",
+        "setup": "Prepara Sled + corretges i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Agafa corretges",
+          "camina enrere amb tronc alt",
+          "mantén tensió contínua."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D4.5",
+        "roundRest": 60
+      },
+      {
+        "name": "Heavy Sled Push",
+        "sets": 3,
+        "reps": "30 m",
+        "block": "GENOLL + CAMA",
+        "group": "Leg circuit",
+        "rest": 60,
+        "format": "circuit",
+        "cue": "Mans al sled → angle estable de tronc → passos curts i potents.",
+        "equipment": "Sled",
+        "setup": "Prepara Sled i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Mans al sled",
+          "angle estable de tronc",
+          "passos curts i potents."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D4.6",
+        "roundRest": 60
+      },
+      {
+        "name": "AirBike V6 Intervals · 2 min molt fort / 2 min moderat · final 5 min progressiu fort",
+        "sets": 12,
+        "reps": "30 min",
+        "block": "MOTOR",
+        "group": "Cardio",
+        "rest": 0,
+        "format": "straight",
+        "cue": "Ajusta seient/resistència abans → entrada progressiva → alterna intensitats sense baixar de la màquina → final prescrit.",
+        "equipment": "AirBike",
+        "setup": "Prepara AirBike i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Ajusta seient/resistència abans",
+          "entrada progressiva",
+          "alterna intensitats sense baixar de la màquina",
+          "final prescrit."
+        ],
+        "tempo": "Hard potent però repetible; chill/controlat continua actiu.",
+        "errors": "No introdueixis descans extra ni comptis la distància acumulada com si fos de cada interval.",
+        "feel": "Hard exigent; chill sostenible. Registra la diferència de distància del marcador entre inici i final de cada interval.",
+        "progression": "Compara intervals de la mateixa durada i màquina. Augmenta rendiment mantenint regularitat.",
+        "machine": "AirBike",
+        "intervals": [
+          {
+            "intervalType": "Warm-up",
+            "durationSec": 300
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 120,
+            "round": 1
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 1
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 120,
+            "round": 2
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 2
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 120,
+            "round": 3
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 3
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 120,
+            "round": 4
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 4
+          },
+          {
+            "intervalType": "Hard",
+            "durationSec": 120,
+            "round": 5
+          },
+          {
+            "intervalType": "Chill",
+            "durationSec": 120,
+            "round": 5
+          },
+          {
+            "intervalType": "Final",
+            "durationSec": 300
+          }
+        ],
+        "code": "D4.7",
+        "roundRest": 60
+      },
+      {
+        "name": "Trap Bar Deadlift → Farmer Carry",
+        "sets": 3,
+        "reps": "8 deadlifts + 30–40 m",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "8 deadlifts controlats → mantén trap bar agafada → carry 30–40 m.",
+        "equipment": "Trap bar + espai lliure",
+        "setup": "Prepara Trap bar + espai lliure i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "8 deadlifts controlats",
+          "mantén trap bar agafada",
+          "carry 30–40 m."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "track": [
+          [
+            "weight",
+            "Load",
+            "kg"
+          ],
+          [
+            "distanceM",
+            "Carry",
+            "m"
+          ]
+        ],
+        "code": "D4.8",
+        "roundRest": 60
+      },
+      {
+        "name": "Single DB Clean → Reverse Lunge → Push Press",
+        "sets": 3,
+        "reps": "10 / costat",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Clean a rack → reverse lunge amb DB estable → torna dret → push press; tot = 1 rep.",
+        "equipment": "1 DB",
+        "setup": "Prepara 1 DB i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Clean a rack",
+          "reverse lunge amb DB estable",
+          "torna dret",
+          "push press; tot = 1 rep."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D4.9",
+        "roundRest": 60
+      },
+      {
+        "name": "Landmine Thruster → Rotation",
+        "sets": 3,
+        "reps": "10 / costat",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Squat amb barra al pit → thruster → rotació controlada amb peus/maluc → retorna a rack.",
+        "equipment": "Landmine",
+        "setup": "Prepara Landmine i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Squat amb barra al pit",
+          "thruster",
+          "rotació controlada amb peus/maluc",
+          "retorna a rack."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D4.10",
+        "roundRest": 60
+      },
+      {
+        "name": "Cable Row → Face Pull",
+        "sets": 3,
+        "reps": "10+10",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "10 rems al tronc → 10 face pulls cap al front amb colzes oberts.",
+        "equipment": "Cable + corda",
+        "setup": "Prepara cable i corda. Canvia altura només entre les 10 reps de row i les 10 de face pull.",
+        "steps": [
+          "10 rems al tronc",
+          "10 face pulls cap al front amb colzes oberts."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D4.11",
+        "roundRest": 60
+      },
+      {
+        "name": "EZ-Bar Curl → Overhead Press",
+        "sets": 3,
+        "reps": "10",
+        "block": "COS SENCER",
+        "group": "Full body · 3 rounds",
+        "rest": 60,
+        "format": "circuit",
+        "cue": "Curl fins a rack → press overhead amb abdomen actiu → baixa a rack → estén braços.",
+        "equipment": "Barra EZ",
+        "setup": "Prepara Barra EZ i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Curl fins a rack",
+          "press overhead amb abdomen actiu",
+          "baixa a rack",
+          "estén braços."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "code": "D4.12",
+        "roundRest": 60
+      },
+      {
+        "name": "Heavy Sled Push/Drag continuous",
+        "sets": 3,
+        "reps": "temps restant fins 30 min",
+        "block": "COS SENCER",
+        "group": "Finisher opcional · només si sobra temps",
+        "rest": 0,
+        "format": "circuit",
+        "cue": "Push 30 m → canvia a drag → continua amb tensió i ritme repetible.",
+        "equipment": "Sled",
+        "setup": "Prepara Sled i deixa lliure el recorregut abans de començar la ronda.",
+        "steps": [
+          "Push 30 m",
+          "canvia a drag",
+          "continua amb tensió i ritme repetible."
+        ],
+        "tempo": "Baixada controlada; pujada potent. Transició directa al següent exercici.",
+        "errors": "Evita perdre alineació de genoll/peu, arquejar la lumbar o accelerar amb una càrrega que no controles.",
+        "feel": "Tensió muscular, tronc estable i respiració contínua.",
+        "progression": "Completa totes les rondes amb tècnica estable abans de pujar la càrrega mínima disponible.",
+        "optional": true,
+        "code": "D4.13",
+        "roundRest": 60
+      }
+    ],
+    "version": 6,
+    "subtitle": "V6 · 30 min cames/plyo · 30 min cardio · 30 min full body"
+  }
+];
+
+/* Proposta de mesocicle: es valida segons evolució i indicacions clíniques. */
+const MESO_DEC = (() => {
+  const ex=(name,sets,reps,block,cue,group,rest=60)=>({name,sets,reps,block,cue,group,format:group==='Potència'?'plyometric quality':'circuit',roundRest:rest,rest:0,code:'',equipment:'Veure indicacions',setup:'Prepara el material i deixa espai.',steps:[cue],tempo:'Controlat; moviment ràpid només quan estigui indicat.',errors:'Evita perdre el control o forçar un rang incòmode.',feel:'Moviment controlat i càrrega tolerable.',progression:'Ajusta segons la tècnica, la confiança i la resposta del genoll.'});
+  const prep=[ex('Crocodile breathing',1,'5 respiracions','PREPARACIÓ','Respira lent i amplia el tronc en totes direccions.','Respiració'),ex('90/90 hip mobility',1,'6 / costat','PREPARACIÓ','Canvia de costat de forma controlada, sense forçar.','Mobilitat'),ex('Ankle mobility knee to wall',1,'8 / costat','PREPARACIÓ','Porta el genoll endavant mantenint el taló a terra.','Mobilitat')];
+  const foot=[ex('Foot tripod and toe control',2,'8 / peu','PEU I CONTROL','Recolza taló, base del dit gros i dit petit; mou els dits sense crispació.','Peu'),ex('Single-leg calf raise',3,'8–12 / cama','PEU I CONTROL','Puja controlat i baixa lent, amb suport per equilibrar-te.','Peu'),ex('Single-leg balance reach',2,'5 / direcció / cama','PEU I CONTROL','Aguanta el peu estable i arriba suaument endavant i als costats.','Peu')];
+  const cardio=ex('Bike steady',1,'8–12 min suau–moderat','CARDIO','Ritme còmode que permeti parlar; registra temps i distància.','Cardio');
+  const body=(name,reps,cue,group='Força',sets=3)=>ex(name,sets,reps,'FORÇA I COS SENCER',cue,group,60);
+  const days=[
+    {id:'day1',num:'DL',title:'CAMA + FORÇA + SALTS',subtitle:'65–80 min · respiració, força, recepcions i tren superior',exercises:[...prep,ex('Box jump → stick',3,'3','POTÈNCIA','Salta a una caixa baixa i aterra estable; reinicia cada repetició.','Potència',90),body('Goblet squat', '8–10','Baixa controlat i puja amb bona tècnica.','Circuit A'),body('Cable row','10','Rem estable, controla la tornada.','Circuit A'),body('Bulgarian split squat','8 / cama','Baixa controlat, tria càrrega que mantingui el control.','Circuit B'),body('Hamstring curl fitball','10','Eleva els malucs i flexiona els genolls sense perdre posició.','Circuit B'),body('Dead bug','8 / costat','Mou braç i cama oposats, respirant amb control.','Circuit B'),body('DB bench press','10','Press amb control i rang còmode.','Circuit C'),body('Single-leg calf raise','10 / cama','Recorregut complet i baixada controlada.','Circuit C'),cardio]},
+    {id:'day2',num:'DT',title:'PEU + TREN SUPERIOR + MOTOR',subtitle:'40–55 min · peu, tracció i cardio',exercises:[...foot,body('Lat pulldown','10','Porta els colzes cap avall sense balanceig.','Circuit A'),body('Half-kneeling DB shoulder press','8 / costat','Press unilateral amb tronc estable.','Circuit A'),body('Pallof press','10 / costat','Empeny la polea endavant sense girar el tronc.','Circuit B'),body('DB hammer curl','10','Colzes a prop del cos i moviment controlat.','Circuit B'),{...cardio,reps:'12–18 min suau–moderat'}]},
+    {id:'day3',num:'DC',title:'MALUC + UNILATERAL + CONTROL',subtitle:'65–80 min · frontissa, cama i tren superior',exercises:[...prep,ex('Lateral step and stick',3,'4 / costat','POTÈNCIA','Fes un pas lateral ampli i estabilitza la recepció; velocitat controlada.','Potència',90),body('Single-leg RDL supported','8 / cama','Amb un suport, porta el maluc enrere i mantén l’esquena neutra.','Circuit A'),body('DB shoulder press','10','Press sense compensar amb l’esquena.','Circuit A'),body('Step-up → knee drive','8 / cama','Puja amb control i aguanta breument a dalt.','Circuit B'),body('Side plank + row','8 / costat','Mantén la pelvis estable mentre remes amb banda.','Circuit B'),body('Leg extension unilateral','10 / cama','Rang còmode, baixada de 2 segons.','Circuit C'),body('Seated cable row','10','Tira cap al tronc i torna controlat.','Circuit C'),body('Seated soleus raise','10–12','Puja amb genoll flexionat i baixa lent.','Circuit C'),cardio]},
+    {id:'day4',num:'DJ',title:'PEU + EMPENTA + MOTOR',subtitle:'40–55 min · peu, empenta i cardio',exercises:[...foot,body('Incline push-up','10','Cos alineat; controla la baixada.','Circuit A'),body('Cable face pull','10–12','Rem cap a la cara sense elevar espatlles.','Circuit A'),body('Farmer carry','30 m','Camina alt, amb passos controlats.','Circuit B'),body('Side plank','20 s / costat','Mantén la pelvis alineada i respira.','Circuit B'),{...cardio,reps:'10–15 min suau–moderat'}]},
+    {id:'day1',num:'DV',title:'BÀSQUET + PREPARACIÓ',subtitle:'Preparació breu · partit ~90 min; sense sessió llarga extra',exercises:[...prep,ex('Single-leg calf raise',2,'8 / cama','PREPARACIÓ','Pu ja i baixa de forma controlada, amb suport si cal.','Activació'),ex('Lateral step and stick',2,'3 / costat','PREPARACIÓ','Pas lateral i recepció estable sense buscar màxima velocitat.','Activació'),ex('Bàsquet',1,'partit / 90 min aprox.','ESPORT','Registra el temps i l’esforç global; ajusta segons com et trobis.','Esport')]}
+  ];
+  return {name:'BASE ATLÈTICA · DESEMBRE',days};
+})();
+
+/* Mes 3: exercicis i rondes transcrits de les tres captures de sessions (7, 9 i 11 de desembre).
+   Repeticions, temps, descansos i guies són orientatius, no dades de les captures. */
+const MONTH3 = (() => {
+  const rows = [
+  [
+    "day1",
+    "DL",
+    "MES 3 · FORÇA VERTICAL",
+    [
+      [
+        "A",
+        "MOBILITY",
+        2,
+        [
+          [
+            "Banded Ankle Mobility",
+            "8 / costat",
+            "Banda",
+            "Genoll endavant amb taló recolzat.",
+            "mob"
+          ],
+          [
+            "Hip internal rotation top 3",
+            "6 / costat",
+            "Terra",
+            "Rotació interna del maluc controlada; no forcis el rang.",
+            "mob"
+          ],
+          [
+            "shoulder mobility wall",
+            "8",
+            "Paret",
+            "Mou les espatlles sense arquejar la lumbar.",
+            "mob"
+          ]
+        ]
+      ],
+      [
+        "B",
+        "ACTIVATION",
+        2,
+        [
+          [
+            "Squat Iso push",
+            "15–20 s",
+            "Segons variant",
+            "Mantén una posició de squat còmoda amb tensió isomètrica; confirma la variant exacta.",
+            "iso"
+          ],
+          [
+            "Ab Wheel",
+            "5–8",
+            "Roda abdominal",
+            "Roda endavant només fins on puguis mantenir el tronc estable.",
+            "core"
+          ]
+        ]
+      ],
+      [
+        "C",
+        "STRENGTH 1",
+        3,
+        [
+          [
+            "Back Squat",
+            "4–6",
+            "Barra + rack",
+            "Baixa amb control i puja amb intenció ràpida, sense arribar a la fallada.",
+            "leg"
+          ],
+          [
+            "Approach jump",
+            "2–3",
+            "Espai lliure",
+            "Aproximació controlada, salt vertical i recepció estable; reset entre salts.",
+            "jump"
+          ],
+          [
+            "Pogo Jumps",
+            "8–12 contactes",
+            "Terra",
+            "Salts baixos i reactius amb contactes curts; atura si perds qualitat.",
+            "pogo"
+          ],
+          [
+            "Deadbug con peso isométrico",
+            "6 / costat",
+            "Pes lleuger",
+            "Mantén el pes estable mentre mous les cames; lumbar controlada.",
+            "core"
+          ]
+        ]
+      ],
+      [
+        "D",
+        "STRENGTH 2",
+        3,
+        [
+          [
+            "DB drop split squat",
+            "4–6 / cama",
+            "DB",
+            "Prioritza recepció i control en el split squat; confirma la variant amb el tècnic.",
+            "leg"
+          ],
+          [
+            "Hamstring Slide",
+            "6–8",
+            "Discs lliscants",
+            "Mantén malucs elevats i llisca els talons lentament.",
+            "leg"
+          ]
+        ]
+      ],
+      [
+        "E",
+        "UPPERBODY",
+        3,
+        [
+          [
+            "Close Grip Pull Up",
+            "4–6",
+            "Barra de dominades",
+            "Tracciona amb presa estreta sense balanceig; assistència si cal.",
+            "pull"
+          ],
+          [
+            "Medicine Ball Rainbow Slam split stance",
+            "4–6 / costat",
+            "Pilota medicinal",
+            "Trajectòria en arc amb posició dividida estable i espai segur.",
+            "power"
+          ],
+          [
+            "DB Pull Over",
+            "8–10",
+            "DB + banc",
+            "Baixa amb control dins un rang còmode d'espatlla.",
+            "pull"
+          ]
+        ]
+      ]
+    ]
+  ],
+  [
+    "day3",
+    "DC",
+    "MES 3 · UNILATERAL I ESTABILITAT",
+    [
+      [
+        "A",
+        "MOBILITY",
+        2,
+        [
+          [
+            "Hamstring leg lowering stretch",
+            "6 / costat",
+            "Terra",
+            "Baixa una cama lentament sense compensar amb la pelvis.",
+            "mob"
+          ],
+          [
+            "Single Leg Hinge with T Spine Rotation against Wall",
+            "6 / costat",
+            "Paret",
+            "Frontissa a una cama amb suport i rotació toràcica controlada.",
+            "mob"
+          ],
+          [
+            "Glute Bridge with feet on the wall",
+            "8",
+            "Paret",
+            "Eleva malucs amb peus a la paret i tronc estable.",
+            "mob"
+          ]
+        ]
+      ],
+      [
+        "B",
+        "ACTIVATION",
+        3,
+        [
+          [
+            "Staggered RDL 1DB contralateral",
+            "6–8 / cama",
+            "DB",
+            "Posició esglaonada, pesa a la mà contrària i maluc enrere.",
+            "leg"
+          ],
+          [
+            "Band Face Pull",
+            "10–12",
+            "Banda",
+            "Porta la banda cap a la cara amb espatlles controlades.",
+            "pull"
+          ]
+        ]
+      ],
+      [
+        "C",
+        "STRENGTH 1",
+        3,
+        [
+          [
+            "Barbell Step Ups",
+            "5–6 / cama",
+            "Barra + caixa estable",
+            "Puja amb la cama de suport, controla la baixada; càrrega moderada.",
+            "leg"
+          ],
+          [
+            "Step Up Jump",
+            "2–3 / cama",
+            "Caixa baixa estable",
+            "Impuls controlat i recepció estable; torna a preparar cada salt.",
+            "jump"
+          ],
+          [
+            "Iso Single Leg Calf raise Hold",
+            "15–20 s / cama",
+            "Suport estable",
+            "Mantén el taló elevat amb control i suport si cal.",
+            "iso"
+          ]
+        ]
+      ],
+      [
+        "D",
+        "STRENGTH 2",
+        3,
+        [
+          [
+            "KB Curtsy Lunge",
+            "6 / cama",
+            "KB",
+            "Pas creuat curt, pelvis estable i rang còmode.",
+            "leg"
+          ],
+          [
+            "Side Plank Hip Abduction (on knee)",
+            "6–8 / costat",
+            "Terra",
+            "Planxa lateral sobre genoll i eleva la cama superior sense girar la pelvis.",
+            "core"
+          ],
+          [
+            "Single Leg Plate Jump",
+            "2–3 / cama",
+            "Disc estable",
+            "Practica el salt i la recepció a una cama amb control; confirma la variant exacta.",
+            "jump"
+          ]
+        ]
+      ],
+      [
+        "E",
+        "UPPER BODY",
+        3,
+        [
+          [
+            "Single Arm DB Bench Press",
+            "8 / costat",
+            "DB + banc",
+            "Press unilateral sense rotar el tronc.",
+            "push"
+          ],
+          [
+            "High Plank Shoulder Tap",
+            "6–8 / costat",
+            "Terra",
+            "Toca l'espatlla contrària mantenint la pelvis estable.",
+            "core"
+          ],
+          [
+            "Single arm bench row",
+            "8 / costat",
+            "DB + banc",
+            "Rem unilateral amb suport i retorn controlat.",
+            "pull"
+          ]
+        ]
+      ]
+    ]
+  ],
+  [
+    "day4",
+    "DV",
+    "MES 3 · POTÈNCIA LATERAL",
+    [
+      [
+        "A",
+        "MOBILITY",
+        2,
+        [
+          [
+            "Box Pigeon Stretch",
+            "15–20 s / costat",
+            "Caixa",
+            "Estira el maluc en un rang còmode, sense pressionar el genoll.",
+            "mobtime"
+          ],
+          [
+            "Cossack Squat",
+            "5–6 / costat",
+            "Terra",
+            "Desplaça el pes lateralment amb control i rang tolerable.",
+            "mob"
+          ],
+          [
+            "Cat Cow",
+            "6–8",
+            "Terra",
+            "Mobilitza la columna lentament i respira.",
+            "mob"
+          ]
+        ]
+      ],
+      [
+        "B",
+        "ACTIVATION",
+        2,
+        [
+          [
+            "Jump Rope",
+            "20–30 s",
+            "Corda",
+            "Salts baixos i ritme fàcil, sense buscar fatiga.",
+            "pogoTime"
+          ],
+          [
+            "Press Pallof con desplazamiento lateral",
+            "5–6 / costat",
+            "Banda o politja",
+            "Desplaça't lateralment mantenint el tronc sense rotació.",
+            "core"
+          ]
+        ]
+      ],
+      [
+        "C",
+        "STRENGTH 1",
+        3,
+        [
+          [
+            "Explosive Lateral Lunge",
+            "4–6 / costat",
+            "Segons variant",
+            "Carrega lateralment amb control i torna amb intenció ràpida.",
+            "leg"
+          ],
+          [
+            "Lateral jump with rotation to 2 legs landing.",
+            "2–3 / costat",
+            "Espai lliure",
+            "Salta lateralment amb gir controlat i rep amb dos peus estables.",
+            "jump"
+          ],
+          [
+            "Medicine Ball Russian Twist",
+            "6–8 / costat",
+            "Pilota medicinal",
+            "Gira el tronc amb control i sense forçar la lumbar.",
+            "core"
+          ]
+        ]
+      ],
+      [
+        "D",
+        "STRENGTH 2",
+        3,
+        [
+          [
+            "Barbell Hip Thrust",
+            "6–8",
+            "Barra + banc",
+            "Estén els malucs sense hiperextensió lumbar.",
+            "leg"
+          ],
+          [
+            "Weighted Sissy Squat",
+            "5–6",
+            "Pes + suport",
+            "Només si està autoritzat i tolerat; rang curt, suport i càrrega lleugera.",
+            "leg"
+          ]
+        ]
+      ],
+      [
+        "E",
+        "UPPER BODY",
+        3,
+        [
+          [
+            "DB Push Press",
+            "5–6",
+            "DB",
+            "Impuls curt de cames i press controlat per sobre del cap.",
+            "push"
+          ],
+          [
+            "Alternating DB Hammer Curl",
+            "8 / costat",
+            "DB",
+            "Alterna braços sense balanceig, presa neutra.",
+            "pull"
+          ],
+          [
+            "Clapping Push Up",
+            "3–5",
+            "Terra",
+            "Flexió explosiva amb recepció controlada; variant inclinada si cal.",
+            "power"
+          ]
+        ]
+      ]
+    ]
+  ]
+];
+  // Stable weekday offsets keep existing Month 3 calendar records valid.
+  const weekdayOffsets={DL:0,DT:1,DC:2,DJ:3,DV:4};
+  const complements=[
+    ["month3-tue","DT","MES 3 · CADENA POSTERIOR I TRACCIÓ",[
+      ["A","MOBILITY",2,[
+        ["Banded Ankle Mobility","8 / costat","Banda","Taló recolzat; avança el genoll sense forçar el rang.","mob"],
+        ["Hamstring leg lowering stretch","6 / costat","Terra","Baixa la cama amb control i mantén la pelvis estable.","mob"],
+        ["shoulder mobility wall","8","Paret","Mou les espatlles sense arquejar la lumbar.","mob"]
+      ]],
+      ["B","ACTIVATION",2,[
+        ["Glute Bridge with feet on the wall","8","Paret","Eleva els malucs amb el tronc estable.","mob"],
+        ["Dead bug","6 / costat","Terra","Mou amb control i mantén la zona lumbar estable.","core"]
+      ]],
+      ["C","STRENGTH 1",3,[
+        ["Staggered RDL 1DB contralateral","6 / cama","DB","Pesa a la mà contrària i maluc enrere amb control.","leg"],
+        ["Iso Single Leg Calf raise Hold","15–20 s / cama","Suport estable","Mantén el taló elevat amb suport si cal.","iso"]
+      ]],
+      ["D","STRENGTH 2",3,[
+        ["Hamstring Slide","6–8","Discs lliscants","Llisca els talons lentament i mantén els malucs elevats.","leg"],
+        ["Pallof press estàtic","6–8 / costat","Banda o politja","Pressiona endavant sense girar el tronc ni desplaçar els peus.","core"]
+      ]],
+      ["E","UPPER BODY",3,[
+        ["Single arm bench row","8 / costat","DB + banc","Controla el retorn i mantén el tronc estable.","pull"],
+        ["Single Arm DB Bench Press","8 / costat","DB + banc","Empeny sense rotar el tronc.","push"]
+      ]]
+    ]],
+    ["month3-thu","DJ","MES 3 · TRONC I TREN SUPERIOR",[
+      ["A","MOBILITY",2,[
+        ["Cat Cow","6–8","Terra","Mobilitza la columna lentament i respira.","mob"],
+        ["Banded Ankle Mobility","8 / costat","Banda","Taló recolzat; avança el genoll sense forçar el rang.","mob"],
+        ["Hip internal rotation top 3","6 / costat","Terra","Fes la rotació de maluc amb control i en un rang còmode.","mob"]
+      ]],
+      ["B","ACTIVATION",2,[
+        ["Band Face Pull","10–12","Banda","Porta la banda cap a la cara sense elevar les espatlles.","pull"],
+        ["High Plank Shoulder Tap","6 / costat","Terra","Toca l’espatlla contrària sense balancejar la pelvis.","core"]
+      ]],
+      ["C","STRENGTH 1",3,[
+        ["Close Grip Pull Up","4–6","Barra de dominades","Sense balanceig. Fes servir assistència si et cal.","pull"],
+        ["Press de pit amb manuelles","8","DB + banc","Empeny amb control i deixa 2–3 repeticions en reserva.","push"]
+      ]],
+      ["D","STRENGTH 2",3,[
+        ["Frontissa a una cama amb suport","6 / cama","Paret","Sense pes; porta el maluc enrere amb suport a la paret.","leg"],
+        ["Side Plank Hip Abduction (on knee)","6 / costat","Terra","Eleva la cama superior sense girar la pelvis.","core"]
+      ]],
+      ["E","UPPER BODY",3,[
+        ["DB Pull Over","8–10","DB + banc","Baixa amb control dins un rang còmode d’espatlla.","pull"],
+        ["Alternating DB Hammer Curl","8 / costat","DB","Alterna els braços sense balanceig, amb presa neutra.","pull"]
+      ]]
+    ]]
+  ];
+  const categories={mob:'Mobilitat',mobtime:'Mobilitat',iso:'Cames',core:'Core i carries',leg:'Cames',jump:'Plyo i agilitat',pogo:'Plyo i agilitat',pogoTime:'Plyo i agilitat',power:'Plyo i agilitat',push:'Tren superior · empenta',pull:'Tren superior · tracció'};
+  const timed=['iso','mobtime','pogoTime'];
+  const power=['jump','pogo','pogoTime','power'];
+  const trackFor=(kind,name)=>timed.includes(kind)?[['seconds','TEMPS','s']]:kind==='jump'?[[(name.includes('Lateral')?'distanceCm':'heightCm'),(name.includes('Lateral')?'DISTÀNCIA':'ALÇADA'),'cm']]:kind==='core'&&/peso|Medicine Ball|Pallof/i.test(name)?[['weight','KG','kg']]:['mob','pogo','core'].includes(kind)?[]:null;
+  const days=rows.concat(complements).sort((a,b)=>weekdayOffsets[a[1]]-weekdayOffsets[b[1]]).map(([id,num,title,blocks])=>({id,num,title,mesocycle:true,source:'month3',offset:weekdayOffsets[num],...(id.startsWith('month3-')?{proposed:true}:{}),subtitle:id.startsWith('month3-')?'5 blocs · sessió complementària · sense salts':'5 blocs · rondes originals · dosi orientativa',exercises:blocks.flatMap(([letter,label,sets,items])=>items.map(([name,reps,equipment,cue,kind],i)=>{
+    const block=letter+' · '+label,roundRest=letter==='A'?30:letter==='B'?60:90,track=trackFor(kind,name),isPower=power.includes(kind);
+    return {name,sets,reps,equipment,cue,block,group:block+' · '+sets+' rondes',code:letter+(i+1),category:categories[kind],format:isPower?'plyometric quality':'circuit',rest:i===items.length-1?roundRest:isPower?60:0,roundRest,setup:'Prepara '+equipment+' i comprova que el moviment és tolerable.',steps:[cue],tempo:isPower?'Qualitat abans de fatiga; recupera entre intents.':'Execució controlada.',errors:'No forcis dolor, inestabilitat ni rangs no tolerats.',feel:'Control i qualitat de moviment.',progression:id.startsWith('month3-')?'Proposta: prova només un dels dos dies nous la primera setmana, amb 2 rondes també als blocs de força. Deixa 2–3 repeticions en reserva amb pes.':'Dosi orientativa. Confirma la prescripció original i ajusta segons tolerància i indicacions professionals.',...(track===null?{}:{track})};
+  }))}));
+  return {name:'MES 3 · 5 SESSIONS',days};
+})();
+/* Integració selectiva al mesocicle base: substitucions, no volum addicional. */
+for (const day of MESO_DEC.days) {
+  for (const ex of day.exercises) {
+    if(ex.name==='Dead bug') {ex.cue+=' Variant del mes 3: pes lleuger mantingut isomètricament si hi ha control.';ex.steps=[ex.cue];}
+    if(ex.name==='Ankle mobility knee to wall' && !ex.cue.includes('Banded Ankle Mobility')) {ex.cue+=' Opció: Banded Ankle Mobility amb tensió suau.';ex.steps=[ex.cue];}
+    if(ex.name==='Single-leg RDL supported') {ex.name='Staggered RDL 1DB contralateral';ex.cue='Posició esglaonada amb suport si cal; pesa a la mà contrària i maluc enrere.';ex.equipment='DB';ex.steps=[ex.cue];}
+    if(ex.name==='Cable face pull') {ex.name='Band Face Pull';ex.cue='Porta la banda cap a la cara sense elevar les espatlles.';ex.equipment='Banda';ex.steps=[ex.cue];}
+    if(day.num==='DL' && ex.name==='Single-leg calf raise') {ex.name='Iso Single Leg Calf raise Hold';ex.reps='15–20 s / cama';ex.cue='Mantén el taló elevat amb suport si cal.';ex.track=[['seconds','TEMPS','s']];ex.steps=[ex.cue];}
+    if(day.num==='DJ' && ex.name==='Side plank') {ex.cue+=' Opció: abducció de maluc sobre genoll amb pelvis estable.';ex.steps=[ex.cue];}
+  }
+}
