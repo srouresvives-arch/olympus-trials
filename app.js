@@ -307,7 +307,7 @@
     if (!session.details) return prs;
     session.details.forEach(function(detail){
       var ex=findExerciseByName(detail.name); if(!ex) return;
-      metricOptionsFor(ex).filter(function(m){return m.key!=="rpe";}).forEach(function(metric){
+      metricOptionsFor(ex).filter(function(m){return !["rpe","pain","quality","assistanceKg","boxHeightCm","dropHeightCm","paceSec","averageHardPace","averageChillPace","dropOff"].includes(m.key);}).forEach(function(metric){
         var current=metricValue(metric.key,detail.sets||[]); if(current==null) return;
         var previous=[];
         previousHistory.forEach(function(old){
@@ -488,7 +488,7 @@
   }
 
   function setDetailsText(detail) {
-    var ex=(detail.intervals || detail.reaction || detail.track ? detail : findExerciseByName(detail.name)) || {name:detail.name}, fields=trackingFor(ex);
+    var fields=editorTrackingFor(detail);
     var done=(detail.sets||[]).filter(function(set){return set.done;});
     if(!done.length) return "";
     var rows=done.map(function(set,idx){
@@ -899,7 +899,7 @@
       completedSets: active.sets.filter(function (s) { return s.done; }).length,
       avgRpe: rpes.length ? rpes.reduce(function (a, b) { return a + b; }, 0) / rpes.length : 0,
       details: getDay(active.dayId).exercises.map(function (ex, exerciseIndex) {
-        return { name: ex.name, block: ex.block, intervals:ex.intervals, machine:ex.machine, reaction:ex.reaction, track:ex.track, sets: active.sets.filter(function (set) { return set.exerciseIndex === exerciseIndex; }).map(function (set) {
+        return { name: ex.name, block: ex.block, reps:ex.reps, intervals:ex.intervals, machine:ex.machine, reaction:ex.reaction, track:ex.track, sets: active.sets.filter(function (set) { return set.exerciseIndex === exerciseIndex; }).map(function (set) {
           return {...set};
         })};
       })
@@ -1038,7 +1038,9 @@
     ];
     var groups = session.details.map(function(detail){
       var visibleSets=(detail.sets||[]).map(function(set,idx){
-        var metaFields=(detail.intervals||detail.track||detail.reaction)?trackingFor(detail).map(f=>[f.key,f.label,f.unit]).concat([["durationSec","DURATION","s"],["targetDistanceM","TARGET","m"]]):fieldMeta;
+        var current=trackingFor(detail).map(f=>[f.key,f.label,f.unit]);
+        var legacy=fieldMeta.concat([["pain","DOLOR GENOLL (anterior)",""],["quality","QUALITAT (anterior)",""],["paceSec","RITME (anterior)",detail.machine==="Rower"?"s/500m":"s/km"]]);
+        var metaFields=current.concat([["durationSec","DURATION","s"],["targetDistanceM","TARGET","m"]],legacy.filter(f=>!current.some(x=>x[0]===f[0])));
         var vals=metaFields.map(function(meta){
           var raw=set[meta[0]];
           if(raw===""||raw==null) return null;
@@ -1100,13 +1102,16 @@
     return day.exercises.map(function(ex){
       var sets=[];
       for(var i=0;i<ex.sets;i++) sets.push(blankSavedSet());
-      return {name:ex.name,block:ex.block,sets:sets};
+      return {name:ex.name,block:ex.block,reps:ex.reps,intervals:ex.intervals,machine:ex.machine,reaction:ex.reaction,track:ex.track,sets:sets};
     });
   }
 
   function editorTrackingFor(detail) {
-    var ex=(detail.intervals || detail.reaction || detail.track ? detail : findExerciseByName(detail.name)) || {name:detail.name};
-    return trackingFor(ex);
+    var ex=(detail.intervals || detail.reaction || detail.track || detail.reps ? detail : findExerciseByName(detail.name)) || {name:detail.name};
+    var fields=trackingFor(ex);
+    // Keep old measurements editable only when a value actually exists.
+    var prior=[["weight","KG (anterior)","kg","0.5"],["repsDone","REPS (anteriors)","","1"],["seconds","SEGONS (anteriors)","s","0.5"],["timeMin","MINUTS (anteriors)","min","0.5"],["rpe","ESFORÇ (anterior)","","0.5",10],["pain","DOLOR GENOLL (anterior)","","1",10],["quality","QUALITAT (anterior)","","1",5],["paceSec","RITME (anterior)",detail.machine==="Rower"?"s/500m":"s/km","1"],["heightCm","ALÇADA (anterior)","cm","0.5"],["distanceCm","DISTÀNCIA (anterior)","cm","0.5"],["distanceM","METRES (anteriors)","m","0.5"],["distanceKm","KM (anteriors)","km","0.01"]];
+    return fields.concat(prior.filter(([key])=>!fields.some(f=>f.key===key) && (detail.sets||[]).some(set=>set[key]!==""&&set[key]!=null)).map(([key,label,unit,step,max])=>({key,label,unit,step,max})));
   }
 
   function renderSessionPhysicalEditor() {

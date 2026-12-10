@@ -77,3 +77,51 @@ test('upgrading a previously scheduled Month 3 only adds Tuesday and Thursday',(
   assert.match(d.getElementById('workout-content').textContent,/Hamstring Slide/);
   dom.window.close();
 });
+
+test('every active exercise has an explicit, unique and dimensionally valid field list',()=>{
+  const c=vm.createContext({});
+  vm.runInContext(['data.js','v6.js'].map(f=>fs.readFileSync(root+'/'+f,'utf8')).join('\n'),c);
+  const rows=JSON.parse(vm.runInContext('JSON.stringify(DAYS.concat(MESO_DEC.days,MONTH3.days).flatMap(d=>d.exercises).map(e=>[e,V6.fields(e)]))',c));
+  assert.equal(rows.length,154);
+  for(const [ex,fields] of rows){
+    assert.ok(fields?.length,ex.name);
+    assert.equal(new Set(fields.map(f=>f.key)).size,fields.length,ex.name);
+    if(/\d+\s*[–-]?\s*\d*\s+s\s*\/\s*(costat|cama)/i.test(ex.reps)){
+      assert.match(fields.find(f=>f.key==='seconds').label,/\/( CAMA| COSTAT)/);
+      assert.ok(!fields.some(f=>f.key==='repsDone'),ex.name);
+    }
+  }
+  const fields=name=>rows.find(([ex])=>ex.name===name)[1].map(f=>f.key);
+  assert.deepEqual(fields('Pogo Jumps'),['repsDone']);
+  assert.deepEqual(fields('Clapping Push Up'),['repsDone']);
+  assert.deepEqual(fields('Jump Rope'),['seconds']);
+  assert.deepEqual(fields('Frontissa a una cama amb suport'),['repsDone']);
+  assert.deepEqual(fields('Hamstring Slide'),['repsDone','rpe']);
+  assert.deepEqual(fields('Close Grip Pull Up'),['repsDone','assistanceKg','rpe']);
+  assert.ok(!fields('Heavy Farmer Carry').includes('repsDone'));
+  assert.ok(fields('Lateral jump with rotation to 2 legs landing.').includes('distanceCm'));
+  assert.ok(!fields('Lateral jump with rotation to 2 legs landing.').includes('heightCm'));
+  assert.ok(!fields('Band Face Pull').includes('weight'));
+  assert.ok(!fields('Box jump → stick').includes('heightCm'));
+  assert.ok(fields('Rower V6 Intervals').includes('paceSec'));
+});
+
+test('the live Month 3 fields match the review, and prior values can still be edited',()=>{
+  const past={id:'old-recorded',dayId:'day1',finishedAt:Date.now(),details:[{name:'Hamstring Slide',block:'D · STRENGTH 2',sets:[{weight:'4',repsDone:'7',done:true}]}]};
+  const dom=boot({'oat5.history':[past]}),w=dom.window,d=w.document;
+  try{
+    d.querySelector('[data-edit-session="old-recorded"]').click();
+    assert.equal(d.querySelector('#edit-session-details [data-key="weight"]').value,'4');
+    assert.match(d.querySelector('#edit-session-details [data-key="weight"]').parentElement.textContent,/anterior/);
+    d.getElementById('save-session-edit').click();
+    assert.equal(JSON.parse(w.localStorage.getItem('oat5.history'))[0].details[0].sets[0].weight,'4');
+    d.querySelector('[data-screen="plans"]').click();d.getElementById('month3-add').click();
+    d.querySelector('[data-screen="calendar"]').click();d.querySelector('[data-date="2026-12-08"]').click();
+    d.querySelector('[data-start-scheduled]').click();d.getElementById('skip-readiness').click();
+    const card=name=>[...d.querySelectorAll('#workout-content .exercise')].find(x=>x.querySelector('h3').textContent===name);
+    assert.match(card('Iso Single Leg Calf raise Hold').querySelector('[data-key="seconds"]').parentElement.textContent,/\/ CAMA/);
+    assert.equal(card('Iso Single Leg Calf raise Hold').querySelector('[data-key="repsDone"]'),null);
+    assert.equal(card('Hamstring Slide').querySelector('[data-key="weight"]'),null);
+    assert.equal(card('Single arm bench row').querySelector('[data-key="weight"]').parentElement.textContent,'KG PER MANUELLA');
+  } finally {dom.window.close();}
+});
