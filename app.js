@@ -80,7 +80,7 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
   }
   function getDay(id) {
-    if(active && active.dayId===id && active.planSnapshot) return active.planSnapshot; return DAYS.find(function (d) { return d.id === id; }) || DAYS[0]; }
+    if(active && active.dayId===id && active.planSnapshot) return active.planSnapshot; return ROUTINE_CATALOG.find(d=>d.id===id) || DAYS[0]; }
   function formatTime(sec) {
     sec = Math.max(0, Math.floor(sec));
     return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
@@ -209,7 +209,7 @@
   function uniqueExerciseNames() {
     var seen = {};
     var names = [];
-    DAYS.concat(MESO_DEC.days,MONTH3.days).forEach(function (d) {
+    ROUTINE_CATALOG.concat(MESO_DEC.days,MONTH3.days).forEach(function (d) {
       d.exercises.forEach(function (ex) {
         if (!seen[ex.name]) { seen[ex.name] = true; names.push(ex.name); }
       });
@@ -570,7 +570,9 @@
 
 
 
-  var selectedId = read(KEY.selected, "day1");
+  var selectedId = read(KEY.selected, "routine-3-forge");
+  var routineLevel=(ROUTINE_CATALOG.find(d=>d.id===selectedId)||{difficulty:3}).difficulty;
+  var showArchived=Boolean(ROUTINE_CATALOG.find(d=>d.id===selectedId&&d.archive));
   var pendingScheduled = null;
   var active = read(KEY.active, null);
   var elapsedTick = null;
@@ -592,40 +594,34 @@
   var selectedStatMetric = "";
 
   function renderPlan() {
-    E.dayGrid.innerHTML = DAYS.map(function (d) {
-      return '<button class="day-card ' + (d.id === selectedId ? 'selected' : '') + '" data-day="' + d.id + '" data-tone="' + d.tone + '">' +
-        '<span class="num">DAY ' + d.num + '</span><h3>' + esc(d.title) + '</h3><p>' + esc(d.subtitle) + '</p></button>';
-    }).join("");
 
-    Array.from(E.dayGrid.querySelectorAll("[data-day]")).forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        pendingScheduled=null;
-        selectedId = btn.getAttribute("data-day");
-        write(KEY.selected, selectedId);
-        basePlanOpen = false;
-        renderPlan();
-      });
-    });
+    const choices=ROUTINE_CATALOG.filter(d=>d.difficulty===routineLevel&&(showArchived||!d.archive));
+    $('routine-levels').innerHTML=ROUTINE_LEVELS.map(l=>'<button class="secondary '+(routineLevel===l.n?'selected-level':'')+'" data-level="'+l.n+'" aria-pressed="'+(routineLevel===l.n)+'">'+l.n+'/5 · '+esc(l.name)+'</button>').join('');
+    $('routine-levels').querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{routineLevel=Number(b.dataset.level);pendingScheduled=null;basePlanOpen=false;const next=ROUTINE_CATALOG.find(d=>d.difficulty===routineLevel&&!d.archive);selectedId=next?next.id:'';if(next)write(KEY.selected,selectedId);renderPlan();});
+    $('routine-archive-toggle').checked=showArchived;
+    E.dayGrid.innerHTML=choices.length?choices.map(d=>'<button class="day-card '+(d.id===selectedId?'selected':'')+'" data-day="'+esc(d.id)+'" data-tone="'+esc(d.tone)+'"><span class="num">'+esc(d.num+(d.archive?' · ARXIU':''))+'</span><h3>'+esc(d.title)+'</h3><p>'+esc(d.subtitle)+'</p></button>').join(''):'<p class="empty">Nivell 5 reservat per a progressions futures.</p>';
+    E.dayGrid.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{pendingScheduled=null;selectedId=b.dataset.day;write(KEY.selected,selectedId);basePlanOpen=false;renderPlan();});
+    E.start.disabled=!pendingScheduled&&!choices.some(d=>d.id===selectedId);E.viewSelected.disabled=E.start.disabled;
 
     var d = pendingScheduled ? pendingScheduled.plan : getDay(selectedId);
-    E.selectedNum.textContent = "DAY " + d.num;
-    E.selectedTitle.textContent = d.title;
-    E.selectedSubtitle.textContent = d.subtitle;
+    E.selectedNum.textContent = E.start.disabled?"CAP RUTINA":d.num;
+    E.selectedTitle.textContent = E.start.disabled?"Escull una rutina":d.title;
+    E.selectedSubtitle.textContent = E.start.disabled?"Selecciona un nivell amb rutines.":d.subtitle;
     E.viewSelected.textContent = basePlanOpen ? "TANCAR PLA" : "VEURE PLA";
     renderBasePlanDetail();
     renderHomeIntelligence();
   }
 
   function renderBasePlanDetail() {
-    E.basePlanDetail.hidden = !basePlanOpen;
-    if (!basePlanOpen) return;
+    E.basePlanDetail.hidden = !basePlanOpen || E.viewSelected.disabled;
+    if (!basePlanOpen || E.viewSelected.disabled) return;
     var day = pendingScheduled ? pendingScheduled.plan : getDay(selectedId);
     var blocks = day.mesocycle ? Array.from(new Set(day.exercises.map(ex=>ex.block))) : ["GENOLL + CAMA", "MOTOR", "COS SENCER"];
     E.basePlanDetail.innerHTML = '<h3>' + esc(day.title) + '</h3>' + blocks.map(function (block) {
       var items = day.exercises.filter(function (ex) { return ex.block === block; });
       if (!items.length) return "";
       return '<div class="plan-block"><div class="plan-block-title">' + block + '</div>' +
-        '<p>'+(day.source==='month3'?'Completa les rondes en ordre; dosis orientatives.':day.mesocycle?'Segueix les rondes i el ritme del bloc.':'30 MIN · '+(block==='MOTOR'?'Intervals sense aturar la màquina':'NO REST BETWEEN EXERCISES en circuits; descans només al final de ronda. Plyo: qualitat i reset.'))+'</p>' + items.map(function (ex) {
+        '<p>'+(day.source==='olympus-new'?'Fes els tres exercicis de cada ronda, respecta les pauses i repeteix.':day.source==='month3'?'Completa les rondes en ordre; dosis orientatives.':day.mesocycle?'Segueix les rondes i el ritme del bloc.':'30 MIN · '+(block==='MOTOR'?'Intervals sense aturar la màquina':'NO REST BETWEEN EXERCISES en circuits; descans només al final de ronda. Plyo: qualitat i reset.'))+'</p>' + items.map(function (ex) {
           return '<div class="plan-exercise"><span>' + esc((ex.code||'')+' '+ex.name) + '</span><span>' + esc(ex.intervals ? "30 min · " + ex.sets + " intervals" : ex.sets + " × " + ex.reps) + '</span></div>';
         }).join("") + '</div>';
     }).join("");
@@ -717,7 +713,7 @@
   }
   function exerciseLibrary() {
     var entries=new Map();
-    DAYS.concat(typeof LEGACY_DAYS==='undefined'?[]:LEGACY_DAYS,MESO_DEC.days,MONTH3.days).forEach(function(day){day.exercises.forEach(function(ex){
+    ROUTINE_CATALOG.concat(typeof LEGACY_DAYS==='undefined'?[]:LEGACY_DAYS,MESO_DEC.days,MONTH3.days).forEach(function(day){day.exercises.forEach(function(ex){
       var key=ex.name.toLowerCase().replace(/[^a-z0-9]/g,'');
       if(!entries.has(key))entries.set(key,{...ex,category:exerciseCategory(ex),pattern:exercisePattern(ex)});
     });});
@@ -850,7 +846,7 @@
             '<div class="set-list '+(x.ex.intervals?'interval-list':'')+'">' + rows + '</div><div class="summary-slot" data-summary-ex="'+x.exIndex+'">'+V6.summaryHTML(logs,x.ex)+'</div>' +
             (x.ex.name.indexOf('→')>=0 || x.ex.reaction ? '<p class="cue">Demo exacta pendent: segueix la seqüència descrita; no es mostra un vídeo d’un altre moviment.</p>' : '<a class="video-link" target="_blank" rel="noreferrer" href="https://www.youtube.com/results?search_query='+q+'">CERCA DEMO TÈCNICA ↗</a>')+'</article>';
         }).join("");
-      return body ? '<section class="block"><div class="block-title">' + block + '</div>' + body + '</section>' : "";
+      return body ? '<section class="block"><div class="block-title">' + esc(block) + '</div>' + (day.source==='olympus-new'&&/SUPERSET|CONTRAST/.test(block)?'<p class="cue">Fes una sèrie de cada exercici en ordre, després repeteix la ronda. Respecta les pauses.</p>':'') + body + '</section>' : "";
     }).join("");
 
     Array.from(E.workoutContent.querySelectorAll(".tempo-btn")).forEach(function(btn){
@@ -883,6 +879,7 @@
 
     E.workoutContent.querySelectorAll('[data-replace]').forEach(btn=>btn.onclick=()=>openLibrary(Number(btn.dataset.replace)));
     bindReaction();
+    if(day.source==='olympus-new'){for(const block of [...new Set(day.exercises.map(e=>e.block))]){const indices=day.exercises.map((e,i)=>e.block===block?i:-1).filter(i=>i>=0);const next=active.sets.filter(s=>!s.done&&indices.includes(s.exerciseIndex)).sort((a,b)=>a.setIndex-b.setIndex||a.exerciseIndex-b.exerciseIndex)[0];if(next){const el=E.workoutContent.querySelector('[data-ex="'+next.exerciseIndex+'"][data-set="'+next.setIndex+'"]');if(el){el.classList.add('next-in-round');el.querySelector('.set-index').textContent+=' · SEGÜENT';}break;}}}
     var done = active.sets.filter(function (s) { return s.done; }).length;
     E.progress.style.width = Math.round(done / active.sets.length * 100) + "%";
     renderRest();
@@ -1295,14 +1292,14 @@
   }
 
   function renderCustomPlans() {
-    var plans = read(KEY.plans, []);
+    var plans = read(KEY.plans, []).slice().sort((a,b)=>(a.difficulty||6)-(b.difficulty||6)||String(a.name).localeCompare(String(b.name)));
     if (!plans.length) {
       E.customPlanList.innerHTML = '<div class="empty">Encara no tens plans propis. Prem + PLA per guardar-ne un.</div>';
       return;
     }
     E.customPlanList.innerHTML = plans.map(function (p) {
       var expanded = expandedPlanId === p.id;
-      return '<article class="custom-plan-card"><h3>' + esc(p.name) + '</h3>' +
+      return '<article class="custom-plan-card"><small>'+esc(p.difficulty?p.difficulty+'/5':'PENDENT DE CLASSIFICAR')+'</small><h3>' + esc(p.name) + '</h3>' +
         '<p class="focus">' + esc(p.focus || "Sense focus definit") + '</p>' +
         '<div class="custom-plan-actions"><button data-view-plan="' + esc(p.id) + '">' + (expanded ? "TANCAR" : "VEURE") + '</button><button data-edit-plan="' + esc(p.id) + '">EDITAR</button></div>' +
         (expanded ? '<div class="custom-plan-body"><pre>' + esc(p.content || "Sense contingut.") + '</pre>' +
@@ -1332,6 +1329,7 @@
     E.planEditorTitle.textContent = plan ? plan.name : "Crear pla";
     E.planName.value = plan ? plan.name : "";
     E.planFocus.value = plan ? plan.focus : "";
+    $("plan-difficulty").value=plan&&plan.difficulty?String(plan.difficulty):"";
     E.planContent.value = plan ? plan.content : "";
     E.planNotes.value = plan ? plan.notes : "";
     E.deletePlan.hidden = !plan;
@@ -1358,6 +1356,7 @@
       var existing = plans.find(function (p) { return p.id === editingPlanId; });
       if (existing) {
         existing.name = name;
+        existing.difficulty=Number($("plan-difficulty").value)||null;
         existing.focus = E.planFocus.value.trim();
         existing.content = E.planContent.value.trim();
         existing.notes = E.planNotes.value.trim();
@@ -1367,6 +1366,7 @@
       var newPlan = {
         id: uid(),
         name: name,
+        difficulty:Number($("plan-difficulty").value)||null,
         focus: E.planFocus.value.trim(),
         content: E.planContent.value.trim(),
         notes: E.planNotes.value.trim(),
@@ -1586,30 +1586,10 @@
   E.deleteSession.addEventListener("click", deleteSession);
 
   E.newPlan.addEventListener("click", function () { openPlanEditor(null); });
-  $('mesocycle-preview').innerHTML=MESO_DEC.days.map(d=>'<article><h4>'+esc(d.num+' · '+d.title)+'</h4><p>'+esc(d.subtitle)+'</p>'+d.exercises.map(e=>'<p>'+esc(e.group+' · '+e.name+' · '+e.sets+' × '+e.reps)+'</p>').join('')+'</article>').join('');
-  $('mesocycle-add').addEventListener('click',function(){
-    var value=$('mesocycle-start').value,base=new Date(parseDateInput(value));
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(base.getTime())||dateKey(base.getTime())!==value||base.getDay()!==1){$('mesocycle-status').textContent='Selecciona un dilluns vàlid.';return;}
-    var records=read(KEY.scheduled,[]),added=0;
-    for(var week=0;week<4;week++) MESO_DEC.days.forEach(function(day,offset){var date=new Date(base.getFullYear(),base.getMonth(),base.getDate()+week*7+offset,12),key=dateKey(date.getTime()),id='base-atletica-'+value+'-'+week+'-'+offset;if(records.some(r=>r.id===id))return;var plan=JSON.parse(JSON.stringify(day));plan.mesocycle=true;if(week===3)plan.exercises.forEach(e=>{if(e.sets>2)e.sets=2;});records.push({id,date:key,week:week+1,plan});added++;});
-    write(KEY.scheduled,records);$('mesocycle-status').textContent=added?'Afegits '+added+' entrenaments al calendari.':'Aquest mesocicle ja està afegit.';selectedCalendarDate=value;calendarYear=base.getFullYear();calendarMonth=base.getMonth();renderCalendar();
-  });
 
-  $('month3-preview').innerHTML=MONTH3.days.map(d=>'<article><h4>'+esc(d.num+' · '+d.title+(d.proposed?' · PROPOSTA':' · ORIGINAL'))+'</h4>'+Array.from(new Set(d.exercises.map(e=>e.block))).map(b=>{const items=d.exercises.filter(e=>e.block===b);return '<p><b>'+esc(b+' · '+items[0].sets+' rondes')+'</b></p>'+items.map(e=>'<p>'+esc(e.code+' · '+e.name+' · '+e.reps)+'</p>').join('');}).join('')+'</article>').join('');
-  $('month3-add').addEventListener('click',function(){
-    const value=$('month3-start').value,base=new Date(parseDateInput(value)),status=$('month3-status');
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(base.getTime())||dateKey(base.getTime())!==value||base.getDay()!==1){status.textContent='Selecciona un dilluns vàlid.';return;}
-    const records=read(KEY.scheduled,[]);let added=0,overlap=0;
-    MONTH3.days.forEach(day=>{
-      const date=new Date(base.getFullYear(),base.getMonth(),base.getDate()+day.offset,12),key=dateKey(date.getTime()),id='month3-'+value+'-'+day.offset;
-      if(records.some(r=>r.id===id))return;
-      if(records.some(r=>r.date===key))overlap++;
-      records.push({id,date:key,week:1,plan:JSON.parse(JSON.stringify(day))});added++;
-    });
-    if(added)write(KEY.scheduled,records);
-    status.textContent=added?'Afegits '+added+' entrenaments. No s’han marcat com a fets.'+(overlap?' Hi ha '+overlap+' dies amb un altre entrenament; revisa el calendari i no acumulis sessions.':''):'Les 5 sessions ja estan afegides.';
-    selectedCalendarDate=value;calendarYear=base.getFullYear();calendarMonth=base.getMonth();renderCalendar();
-  });
+  $('routine-archive-toggle').addEventListener('change',function(){showArchived=this.checked;const chosen=ROUTINE_CATALOG.find(d=>d.id===selectedId);if(!showArchived&&chosen&&chosen.archive){const next=ROUTINE_CATALOG.find(d=>d.difficulty===routineLevel&&!d.archive);selectedId=next?next.id:'';}renderPlan();});
+  $('routine-catalog-list').innerHTML=ROUTINE_LEVELS.map(l=>{const items=ROUTINE_CATALOG.filter(d=>d.difficulty===l.n);return '<section class="today-card"><h3>'+l.n+'/5 · '+esc(l.name)+'</h3>'+(items.length?items.map(d=>'<details><summary>'+esc(d.title+(d.archive?' · ARXIU':''))+'</summary><p>'+esc(d.subtitle)+'</p>'+[...new Set(d.exercises.map(e=>e.block))].map(b=>'<p><b>'+esc(b)+'</b></p>'+d.exercises.filter(e=>e.block===b).map(e=>'<p>'+esc(e.name+' · '+e.sets+' × '+e.reps)+'</p>').join('')).join('')+'<button class="primary" data-pick-routine="'+esc(d.id)+'">SELECCIONAR RUTINA</button></details>').join(''):'<p>Reservat.</p>')+'</section>';}).join('');
+  $('routine-catalog-list').querySelectorAll('[data-pick-routine]').forEach(b=>b.onclick=()=>{const d=ROUTINE_CATALOG.find(x=>x.id===b.dataset.pickRoutine);if(!d)return;selectedId=d.id;routineLevel=d.difficulty;showArchived=Boolean(d.archive);pendingScheduled=null;basePlanOpen=true;write(KEY.selected,selectedId);renderPlan();show('plan');});
   E.planEditorClose.addEventListener("click", closePlanEditor);
   E.savePlan.addEventListener("click", savePlan);
   E.deletePlan.addEventListener("click", deletePlan);
@@ -1650,7 +1630,7 @@
         const merged=[];current.concat(incoming).forEach(x=>{const key=identity(x);if(!seen.has(key)){seen.add(key);merged.push(x);}});staged[KEY[name]]=merged;
       });
       if(backup.active && !read(KEY.active,null)) {
-        if(!Array.isArray(backup.active.sets)||!DAYS.some(d=>d.id===backup.active.dayId))throw Error('Sessió activa invàlida.');
+        if(!Array.isArray(backup.active.sets)||!(ROUTINE_CATALOG.some(d=>d.id===backup.active.dayId)||(backup.active.planSnapshot&&backup.active.planSnapshot.id===backup.active.dayId&&Array.isArray(backup.active.planSnapshot.exercises))))throw Error('Sessió activa invàlida.');
         staged[KEY.active]=backup.active;
       }
       if(!localStorage.getItem(KEY.blockWeek)&&backup.blockWeek!=null)staged[KEY.blockWeek]=Math.max(1,Math.min(12,Number(backup.blockWeek)||1));

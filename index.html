@@ -11,7 +11,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <title>Olympus Athlete · Trials</title>
   <link rel="stylesheet" href="styles.css?v=8" />
-</head>
+<style>.routine-levels{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.routine-levels button{flex:1 1 115px;padding:10px 6px;font-size:12px}.routine-levels .selected-level{background:#2454ff;color:white;border-color:#2454ff}.routine-archive-label{display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0 14px}.next-in-round{outline:2px solid #2454ff;outline-offset:2px}#routine-catalog-list details{padding:10px 0;border-top:1px solid #8883}#routine-catalog-list summary{font-weight:700;cursor:pointer}</style></head>
 <body>
   <main class="app">
     <section id="screen-plan" class="screen active">
@@ -47,14 +47,14 @@
         </div>
       </section>
 
-      <div class="section-head"><h2>Els 4 dies</h2><span>Toca per seleccionar</span></div>
+      <div class="section-head"><h2>Tria el nivell</h2><span>Rutines per nom</span></div><div id="routine-levels" class="routine-levels"></div><label class="routine-archive-label"><input type="checkbox" id="routine-archive-toggle"> Mostra també rutines anteriors</label>
       <div id="day-grid" class="days"></div>
 
       <section class="today-card">
         <div id="selected-num" class="eyebrow"></div>
         <h3 id="selected-title"></h3>
         <p id="selected-subtitle"></p>
-        <div class="pill-row"><span class="pill">GENOLL 30'</span><span class="pill">COS SENCER 30'</span><span class="pill">MOTOR 30'</span></div>
+        <div class="pill-row"><span class="pill">FORÇA + CONTROL</span><span class="pill">TRIA LLIURE</span></div>
         <div class="two-actions">
           <button id="view-selected-plan" class="secondary">VEURE PLA</button>
           <button id="start-session" class="primary">INICIAR SESSIÓ</button>
@@ -151,31 +151,13 @@
         <button id="new-plan" class="add-btn">+ PLA</button>
       </div>
       <p class="screen-intro">Guarda plans físics, rutines, notes o blocs d'entrenament i consulta'ls sense iniciar cap sessió.</p>
-      <section class="today-card" id="mesocycle-card">
-        <small>PROPOSTA · 4 SETMANES</small><h3>Base atlètica · desembre</h3>
-        <p>Dll força i salts · Dmt peu, tren superior i bici · Dmc força unilateral · Dj peu, tren superior i bici · Dv preparació i bàsquet.</p>
-        <p>Setmanes 1–3: ajusta la càrrega segons tècnica i sensacions. Setmana 4: menys sèries per assimilar el treball. Revisa la proposta i adapta-la a les teves indicacions professionals.</p>
-        <details><summary>Veure els cinc entrenaments</summary><div id="mesocycle-preview"></div></details>
-        <label>INICI DEL MESOCICLE (DILLUNS)<input type="date" id="mesocycle-start" value="2026-12-14"></label>
-        <button class="primary" id="mesocycle-add">AFEGIR 4 SETMANES AL CALENDARI</button>
-        <p id="mesocycle-status" role="status"></p>
-      </section>
-      <section class="today-card" id="month3-card">
-        <small>MES 3 · 5 SESSIONS</small><h3>Setmana de dilluns a divendres</h3>
-        <p><b>Originals:</b> dilluns, dimecres i divendres. <b>Propostes sense salts:</b> dimarts, cadena posterior i tracció; dijous, tronc i tren superior.</p>
-        <p>Als 3 originals, les rondes es mantenen; les dosis que no eren a les captures són orientatives. Els 2 dies complementaris no són prescripcions del fisio.</p>
-        <p>Primera setmana: prova només un dels dos dies nous, amb 2 rondes també als blocs de força. Si el genoll es queixa aquell vespre o l’endemà, redueix la càrrega. No ho acumulis amb el mesocicle base.</p>
-        <details><summary>Veure els 5 entrenaments</summary><div id="month3-preview"></div></details>
-        <label>DILLUNS DE LA SETMANA<input type="date" id="month3-start" value="2026-12-07"></label>
-        <button class="primary" id="month3-add">AFEGIR LES SESSIONS AL CALENDARI</button>
-        <p id="month3-status" role="status"></p>
-      </section>
+      <section class="today-card"><h3>Setmana orientativa</h3><p>DL FORGE · DT ENGINE · DC AXIS · DJ PRIME · DV BÀSQUET. Tria el nivell segons recuperació; no cal fer quatre dies a nivell 4. No es creen cites al calendari.</p><p>Fes els tres exercicis per ronda, sense fallada tècnica. En contrast respecta les pauses. Si apareix inflor, dolor creixent o inestabilitat, redueix càrrega i consulta el fisio.</p></section><div id="routine-catalog-list"></div><h3>Plans personals guardats</h3>
       <div id="custom-plan-list" class="custom-plan-list"></div>
 
       <section id="plan-editor" class="editor-card" hidden>
         <div class="editor-head"><div><small id="plan-editor-kicker">NOU PLA</small><h3 id="plan-editor-title">Crear pla</h3></div><button id="plan-editor-close" class="icon-btn">×</button></div>
         <label>NOM DEL PLA<input id="plan-name" type="text" maxlength="80" placeholder="Ex: Explosivitat + dunk"></label>
-        <label>OBJECTIU / FOCUS<input id="plan-focus" type="text" maxlength="120" placeholder="Ex: Potència, salts i genoll"></label>
+        <label>DIFICULTAT<select id="plan-difficulty"><option value="">Pendent de classificar</option><option value="1">1/5 · Recovery</option><option value="2">2/5 · Foundation</option><option value="3">3/5 · Build</option><option value="4">4/5 · Performance</option><option value="5">5/5 · Peak</option></select></label><label>OBJECTIU / FOCUS<input id="plan-focus" type="text" maxlength="120" placeholder="Ex: Potència, salts i genoll"></label>
         <label>CONTINGUT<textarea id="plan-content" rows="10" maxlength="5000" placeholder="Un exercici o bloc per línia.&#10;&#10;Ex:&#10;Pogos 3x15&#10;CMJ 4x3&#10;Trap bar 3x5 @ RPE 7"></textarea></label>
         <label>NOTES<textarea id="plan-notes" rows="4" maxlength="2000" placeholder="Progressió, sensacions, coses a vigilar..."></textarea></label>
         <div class="editor-actions"><button id="delete-plan" class="danger" hidden>ESBORRAR</button><button id="save-plan" class="primary inline">GUARDAR PLA</button></div>
@@ -338,9 +320,9 @@
   </nav>
 
   <script src="legacy-data.js?v=6"></script>
-  <script src="data.js?v=9"></script>
-  <script src="v6.js?v=7"></script>
-  <script src="app.js?v=14"></script>
+  <script src="data.js?v=10"></script>
+  <script src="v6.js?v=8"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>
 

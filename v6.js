@@ -33,6 +33,7 @@ const V6 = (() => {
   "band face pull": "reps effort",
   "crocodile breathing": "breaths",
   "squat iso push": "time",
+  "wall sit": "time effort",
   "jump rope": "time",
   "iso single leg calf raise hold": "time side",
   "box pigeon stretch": "time side",
