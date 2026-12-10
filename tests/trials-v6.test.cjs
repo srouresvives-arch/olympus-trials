@@ -37,17 +37,43 @@ test('D3 reaction counters and plyo fields persist through history',()=>{const d
 
 
 
-test('month 3 preserves 41 exercises, 15 blocks, round counts and schedules only three sessions',()=>{
+test('month 3 preserves the three originals, adds two labelled sessions, and schedules five days',()=>{
   const c=vm.createContext({});vm.runInContext(fs.readFileSync(root+'/data.js','utf8'),c);const m=vm.runInContext('MONTH3',c);
-  assert.equal(m.days.length,3);assert.equal(m.days.reduce((n,d)=>n+d.exercises.length,0),41);
-  assert.deepEqual(Array.from(m.days,d=>Array.from(new Set(d.exercises.map(e=>e.block)),b=>d.exercises.find(e=>e.block===b).sets)),[[2,2,3,3,3],[2,3,3,3,3],[2,2,3,3,3]]);
+  assert.equal(m.days.length,5);assert.deepEqual(Array.from(m.days,d=>d.num),['DL','DT','DC','DJ','DV']);const originals=m.days.filter(d=>!d.proposed);assert.equal(originals.reduce((n,d)=>n+d.exercises.length,0),41);assert.deepEqual(Array.from(originals,d=>d.offset),[0,2,4]);
+  assert.deepEqual(Array.from(originals,d=>Array.from(new Set(d.exercises.map(e=>e.block)),b=>d.exercises.find(e=>e.block===b).sets)),[[2,2,3,3,3],[2,3,3,3,3],[2,2,3,3,3]]);
   const dom=boot({'oat5.scheduled':[{id:'keep',date:'2026-12-01',plan:{title:'Keep'}}]}),w=dom.window,d=w.document;
-  d.querySelector('[data-screen="plans"]').click();assert.match(d.getElementById('month3-preview').textContent,/Clapping Push Up/);
+  d.querySelector('[data-screen="plans"]').click();assert.match(d.getElementById('month3-preview').textContent,/Clapping Push Up/);assert.equal(d.querySelectorAll('#month3-preview article').length,5);assert.equal([...d.querySelectorAll('#month3-preview h4')].filter(e=>e.textContent.endsWith('PROPOSTA')).length,2);
   d.getElementById('month3-add').click();d.getElementById('month3-add').click();
-  const scheduled=JSON.parse(w.localStorage.getItem('oat5.scheduled'));assert.equal(scheduled.length,4);assert.equal(scheduled[0].id,'keep');
-  assert.deepEqual(scheduled.slice(1).map(s=>s.date),['2026-12-07','2026-12-09','2026-12-11']);
+  const scheduled=JSON.parse(w.localStorage.getItem('oat5.scheduled'));assert.equal(scheduled.length,6);assert.equal(scheduled[0].id,'keep');
+  assert.deepEqual(scheduled.slice(1).map(s=>s.date),['2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11']);
   d.querySelector('[data-screen="calendar"]').click();d.querySelector('[data-start-scheduled]').click();d.getElementById('skip-readiness').click();
   const active=JSON.parse(w.localStorage.getItem('oat5.active'));assert.equal(active.planSnapshot.source,'month3');assert.equal(active.sets.length,37);
   assert.match(d.getElementById('workout-content').textContent,/Approach jump/);assert.match(d.getElementById('workout-content').textContent,/UPPERBODY/);
   assert.match(d.getElementById('session-pace-label').textContent,/MES 3/);dom.window.close();
+});
+
+test('upgrading a previously scheduled Month 3 only adds Tuesday and Thursday',()=>{
+  const c=vm.createContext({});vm.runInContext(fs.readFileSync(root+'/data.js','utf8'),c);
+  const days=JSON.parse(vm.runInContext('JSON.stringify(MONTH3.days)',c));
+  const week='2026-12-07',seed=days.filter(d=>!d.proposed).map(d=>({
+    id:'month3-'+week+'-'+d.offset,date:'2026-12-'+String(7+d.offset).padStart(2,'0'),week:1,plan:{...d,existing:true}
+  }));
+  const dom=boot({'oat5.scheduled':seed}),w=dom.window,d=w.document;
+  d.querySelector('[data-screen="plans"]').click();
+  d.getElementById('month3-add').click();
+  const scheduled=JSON.parse(w.localStorage.getItem('oat5.scheduled'));
+  assert.deepEqual(scheduled.slice(0,3),seed);
+  assert.deepEqual(scheduled.slice(3).map(s=>[s.id,s.date,s.plan.proposed]),[
+    ['month3-2026-12-07-1','2026-12-08',true],['month3-2026-12-07-3','2026-12-10',true]
+  ]);
+  assert.match(d.getElementById('month3-status').textContent,/Afegits 2 entrenaments/);
+  d.getElementById('month3-add').click();
+  assert.equal(JSON.parse(w.localStorage.getItem('oat5.scheduled')).length,5);
+  d.querySelector('[data-screen="calendar"]').click();
+  d.querySelector('[data-date="2026-12-08"]').click();
+  d.querySelector('[data-start-scheduled]').click();
+  d.getElementById('skip-readiness').click();
+  assert.match(d.getElementById('session-pace-label').textContent,/proposta sense salts/);
+  assert.match(d.getElementById('workout-content').textContent,/Hamstring Slide/);
+  dom.window.close();
 });

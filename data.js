@@ -1918,15 +1918,65 @@ const MONTH3 = (() => {
     ]
   ]
 ];
+  // Stable weekday offsets keep existing Month 3 calendar records valid.
+  const weekdayOffsets={DL:0,DT:1,DC:2,DJ:3,DV:4};
+  const complements=[
+    ["month3-tue","DT","MES 3 · CADENA POSTERIOR I TRACCIÓ",[
+      ["A","MOBILITY",2,[
+        ["Banded Ankle Mobility","8 / costat","Banda","Taló recolzat; avança el genoll sense forçar el rang.","mob"],
+        ["Hamstring leg lowering stretch","6 / costat","Terra","Baixa la cama amb control i mantén la pelvis estable.","mob"],
+        ["shoulder mobility wall","8","Paret","Mou les espatlles sense arquejar la lumbar.","mob"]
+      ]],
+      ["B","ACTIVATION",2,[
+        ["Glute Bridge with feet on the wall","8","Paret","Eleva els malucs amb el tronc estable.","mob"],
+        ["Dead bug","6 / costat","Terra","Mou amb control i mantén la zona lumbar estable.","core"]
+      ]],
+      ["C","STRENGTH 1",3,[
+        ["Staggered RDL 1DB contralateral","6 / cama","DB","Pesa a la mà contrària i maluc enrere amb control.","leg"],
+        ["Iso Single Leg Calf raise Hold","15–20 s / cama","Suport estable","Mantén el taló elevat amb suport si cal.","iso"]
+      ]],
+      ["D","STRENGTH 2",3,[
+        ["Hamstring Slide","6–8","Discs lliscants","Llisca els talons lentament i mantén els malucs elevats.","leg"],
+        ["Pallof press estàtic","6–8 / costat","Banda o politja","Pressiona endavant sense girar el tronc ni desplaçar els peus.","core"]
+      ]],
+      ["E","UPPER BODY",3,[
+        ["Single arm bench row","8 / costat","DB + banc","Controla el retorn i mantén el tronc estable.","pull"],
+        ["Single Arm DB Bench Press","8 / costat","DB + banc","Empeny sense rotar el tronc.","push"]
+      ]]
+    ]],
+    ["month3-thu","DJ","MES 3 · TRONC I TREN SUPERIOR",[
+      ["A","MOBILITY",2,[
+        ["Cat Cow","6–8","Terra","Mobilitza la columna lentament i respira.","mob"],
+        ["Banded Ankle Mobility","8 / costat","Banda","Taló recolzat; avança el genoll sense forçar el rang.","mob"],
+        ["Hip internal rotation top 3","6 / costat","Terra","Fes la rotació de maluc amb control i en un rang còmode.","mob"]
+      ]],
+      ["B","ACTIVATION",2,[
+        ["Band Face Pull","10–12","Banda","Porta la banda cap a la cara sense elevar les espatlles.","pull"],
+        ["High Plank Shoulder Tap","6 / costat","Terra","Toca l’espatlla contrària sense balancejar la pelvis.","core"]
+      ]],
+      ["C","STRENGTH 1",3,[
+        ["Close Grip Pull Up","4–6","Barra de dominades","Sense balanceig. Fes servir assistència si et cal.","pull"],
+        ["Press de pit amb manuelles","8","DB + banc","Empeny amb control i deixa 2–3 repeticions en reserva.","push"]
+      ]],
+      ["D","STRENGTH 2",3,[
+        ["Frontissa a una cama amb suport","6 / cama","Paret","Sense pes; porta el maluc enrere amb suport a la paret.","leg"],
+        ["Side Plank Hip Abduction (on knee)","6 / costat","Terra","Eleva la cama superior sense girar la pelvis.","core"]
+      ]],
+      ["E","UPPER BODY",3,[
+        ["DB Pull Over","8–10","DB + banc","Baixa amb control dins un rang còmode d’espatlla.","pull"],
+        ["Alternating DB Hammer Curl","8 / costat","DB","Alterna els braços sense balanceig, amb presa neutra.","pull"]
+      ]]
+    ]]
+  ];
   const categories={mob:'Mobilitat',mobtime:'Mobilitat',iso:'Cames',core:'Core i carries',leg:'Cames',jump:'Plyo i agilitat',pogo:'Plyo i agilitat',pogoTime:'Plyo i agilitat',power:'Plyo i agilitat',push:'Tren superior · empenta',pull:'Tren superior · tracció'};
   const timed=['iso','mobtime','pogoTime'];
   const power=['jump','pogo','pogoTime','power'];
   const trackFor=(kind,name)=>timed.includes(kind)?[['seconds','TEMPS','s']]:kind==='jump'?[[(name.includes('Lateral')?'distanceCm':'heightCm'),(name.includes('Lateral')?'DISTÀNCIA':'ALÇADA'),'cm']]:kind==='core'&&/peso|Medicine Ball|Pallof/i.test(name)?[['weight','KG','kg']]:['mob','pogo','core'].includes(kind)?[]:null;
-  const days=rows.map(([id,num,title,blocks],dayIndex)=>({id,num,title,mesocycle:true,source:'month3',offset:dayIndex*2,subtitle:'5 blocs · rondes originals · dosi orientativa',exercises:blocks.flatMap(([letter,label,sets,items])=>items.map(([name,reps,equipment,cue,kind],i)=>{
+  const days=rows.concat(complements).sort((a,b)=>weekdayOffsets[a[1]]-weekdayOffsets[b[1]]).map(([id,num,title,blocks])=>({id,num,title,mesocycle:true,source:'month3',offset:weekdayOffsets[num],...(id.startsWith('month3-')?{proposed:true}:{}),subtitle:id.startsWith('month3-')?'5 blocs · sessió complementària · sense salts':'5 blocs · rondes originals · dosi orientativa',exercises:blocks.flatMap(([letter,label,sets,items])=>items.map(([name,reps,equipment,cue,kind],i)=>{
     const block=letter+' · '+label,roundRest=letter==='A'?30:letter==='B'?60:90,track=trackFor(kind,name),isPower=power.includes(kind);
-    return {name,sets,reps,equipment,cue,block,group:block+' · '+sets+' rondes',code:letter+(i+1),category:categories[kind],format:isPower?'plyometric quality':'circuit',rest:i===items.length-1?roundRest:isPower?60:0,roundRest,setup:'Prepara '+equipment+' i comprova que el moviment és tolerable.',steps:[cue],tempo:isPower?'Qualitat abans de fatiga; recupera entre intents.':'Execució controlada.',errors:'No forcis dolor, inestabilitat ni rangs no tolerats.',feel:'Control i qualitat de moviment.',progression:'Dosi orientativa. Confirma la prescripció original i ajusta segons tolerància i indicacions professionals.',...(track===null?{}:{track})};
+    return {name,sets,reps,equipment,cue,block,group:block+' · '+sets+' rondes',code:letter+(i+1),category:categories[kind],format:isPower?'plyometric quality':'circuit',rest:i===items.length-1?roundRest:isPower?60:0,roundRest,setup:'Prepara '+equipment+' i comprova que el moviment és tolerable.',steps:[cue],tempo:isPower?'Qualitat abans de fatiga; recupera entre intents.':'Execució controlada.',errors:'No forcis dolor, inestabilitat ni rangs no tolerats.',feel:'Control i qualitat de moviment.',progression:id.startsWith('month3-')?'Proposta: prova només un dels dos dies nous la primera setmana, amb 2 rondes també als blocs de força. Deixa 2–3 repeticions en reserva amb pes.':'Dosi orientativa. Confirma la prescripció original i ajusta segons tolerància i indicacions professionals.',...(track===null?{}:{track})};
   }))}));
-  return {name:'MES 3 · 3 SESSIONS',days};
+  return {name:'MES 3 · 5 SESSIONS',days};
 })();
 /* Integració selectiva al mesocicle base: substitucions, no volum addicional. */
 for (const day of MESO_DEC.days) {

@@ -682,7 +682,7 @@
       var min = sec / 60;
       E.elapsed.textContent = formatTime(sec);
       if (E.sessionPaceLabel) {
-        if (active.planSnapshot && active.planSnapshot.mesocycle) E.sessionPaceLabel.textContent = active.planSnapshot.source==="month3" ? "MES 3 · rondes originals · dosi orientativa" : "Segueix els blocs i adapta segons les sensacions.";
+        if (active.planSnapshot && active.planSnapshot.mesocycle) E.sessionPaceLabel.textContent = active.planSnapshot.source==="month3" ? (active.planSnapshot.proposed ? "MES 3 · proposta sense salts" : "MES 3 · rondes originals · dosi orientativa") : "Segueix els blocs i adapta segons les sensacions.";
         else if (min < 30) E.sessionPaceLabel.textContent = "CAMES / PLYO · 0–30 min";
         else if (min < 60) E.sessionPaceLabel.textContent = "CARDIO · 30–60 min";
         else if (min < 90) E.sessionPaceLabel.textContent = "FULL BODY · 60–90 min";
@@ -820,7 +820,7 @@
     var day = getDay(active.dayId);
     E.workoutNum.textContent = "DAY " + day.num;
     E.workoutTitle.textContent = day.title;
-    E.sessionPaceLabel.textContent=day.source==='month3'?'MES 3 · rondes originals · dosi orientativa':day.mesocycle?'Segueix els blocs i adapta segons les sensacions.':'Genoll 0–30 · Força 30–65 · Cardio 65–90';
+    E.sessionPaceLabel.textContent=day.source==='month3'?(day.proposed?'MES 3 · proposta sense salts':'MES 3 · rondes originals · dosi orientativa'):day.mesocycle?'Segueix els blocs i adapta segons les sensacions.':'Genoll 0–30 · Força 30–65 · Cardio 65–90';
     E.finishCard.hidden = false;
 
     var blocks = day.mesocycle ? Array.from(new Set(day.exercises.map(ex=>ex.block))) : ["GENOLL + CAMA", "MOTOR", "COS SENCER"];
@@ -1590,7 +1590,7 @@
     write(KEY.scheduled,records);$('mesocycle-status').textContent=added?'Afegits '+added+' entrenaments al calendari.':'Aquest mesocicle ja està afegit.';selectedCalendarDate=value;calendarYear=base.getFullYear();calendarMonth=base.getMonth();renderCalendar();
   });
 
-  $('month3-preview').innerHTML=MONTH3.days.map(d=>'<article><h4>'+esc(d.num+' · '+d.title)+'</h4>'+Array.from(new Set(d.exercises.map(e=>e.block))).map(b=>{const items=d.exercises.filter(e=>e.block===b);return '<p><b>'+esc(b+' · '+items[0].sets+' rondes')+'</b></p>'+items.map(e=>'<p>'+esc(e.code+' · '+e.name+' · '+e.reps)+'</p>').join('');}).join('')+'</article>').join('');
+  $('month3-preview').innerHTML=MONTH3.days.map(d=>'<article><h4>'+esc(d.num+' · '+d.title+(d.proposed?' · PROPOSTA':' · ORIGINAL'))+'</h4>'+Array.from(new Set(d.exercises.map(e=>e.block))).map(b=>{const items=d.exercises.filter(e=>e.block===b);return '<p><b>'+esc(b+' · '+items[0].sets+' rondes')+'</b></p>'+items.map(e=>'<p>'+esc(e.code+' · '+e.name+' · '+e.reps)+'</p>').join('');}).join('')+'</article>').join('');
   $('month3-add').addEventListener('click',function(){
     const value=$('month3-start').value,base=new Date(parseDateInput(value)),status=$('month3-status');
     if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(base.getTime())||dateKey(base.getTime())!==value||base.getDay()!==1){status.textContent='Selecciona un dilluns vàlid.';return;}
@@ -1602,7 +1602,7 @@
       records.push({id,date:key,week:1,plan:JSON.parse(JSON.stringify(day))});added++;
     });
     if(added)write(KEY.scheduled,records);
-    status.textContent=added?'Afegits '+added+' entrenaments. No s’han marcat com a fets.'+(overlap?' Hi ha '+overlap+' dies amb un altre entrenament; revisa el calendari i no acumulis sessions.':''):'Aquestes tres sessions ja estan afegides.';
+    status.textContent=added?'Afegits '+added+' entrenaments. No s’han marcat com a fets.'+(overlap?' Hi ha '+overlap+' dies amb un altre entrenament; revisa el calendari i no acumulis sessions.':''):'Les 5 sessions ja estan afegides.';
     selectedCalendarDate=value;calendarYear=base.getFullYear();calendarMonth=base.getMonth();renderCalendar();
   });
   E.planEditorClose.addEventListener("click", closePlanEditor);
