@@ -571,6 +571,7 @@
 
 
   var selectedId = read(KEY.selected, "routine-3-forge");
+  if(!ROUTINE_CATALOG.some(d=>d.id===selectedId))selectedId='routine-3-forge';
   var routineLevel=(ROUTINE_CATALOG.find(d=>d.id===selectedId)||{difficulty:3}).difficulty;
   var showArchived=Boolean(ROUTINE_CATALOG.find(d=>d.id===selectedId&&d.archive));
   var pendingScheduled = null;
@@ -807,7 +808,7 @@
       E.workoutTitle.textContent = "Cap sessió activa";
       E.elapsed.textContent = "00:00";
       E.progress.style.width = "0%";
-      E.workoutContent.innerHTML = '<div class="empty">Torna a PLA i inicia un dels quatre dies.</div>';
+      E.workoutContent.innerHTML = '<div class="empty">Torna a PLA i selecciona una rutina.</div>';
       E.finishCard.hidden = true;
       renderRest();
       return;

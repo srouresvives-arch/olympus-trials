@@ -70,9 +70,8 @@ test('the live Month 3 fields match the review, and prior values can still be ed
     assert.match(d.querySelector('#edit-session-details [data-key="weight"]').parentElement.textContent,/anterior/);
     d.getElementById('save-session-edit').click();
     assert.equal(JSON.parse(w.localStorage.getItem('oat5.history'))[0].details[0].sets[0].weight,'4');
-    d.querySelector('[data-screen="plans"]').click();d.getElementById('month3-add').click();
-    d.querySelector('[data-screen="calendar"]').click();d.querySelector('[data-date="2026-12-08"]').click();
-    d.querySelector('[data-start-scheduled]').click();d.getElementById('skip-readiness').click();
+    d.querySelector('[data-screen="plans"]').click();d.querySelector('[data-pick-routine="archive-m3-1"]').click();
+    d.getElementById('start-session').click();d.getElementById('skip-readiness').click();
     const card=name=>[...d.querySelectorAll('#workout-content .exercise')].find(x=>x.querySelector('h3').textContent===name);
     assert.match(card('Iso Single Leg Calf raise Hold').querySelector('[data-key="seconds"]').parentElement.textContent,/\/ CAMA/);
     assert.equal(card('Iso Single Leg Calf raise Hold').querySelector('[data-key="repsDone"]'),null);
