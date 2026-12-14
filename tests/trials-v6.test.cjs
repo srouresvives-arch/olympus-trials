@@ -87,16 +87,16 @@ test('routine catalogue filters by difficulty and starts without calendar schedu
  assert.equal(d.querySelectorAll('[data-day]').length,5);d.querySelector('[data-week="week-athletic-spartan"]').click();d.querySelector('[data-day="athletic-spartan-3"]').click();d.getElementById('start-session').click();d.getElementById('skip-readiness').click();const active=JSON.parse(w.localStorage.getItem('oat5.active'));assert.equal(active.planSnapshot.id,'athletic-spartan-3');assert.equal(active.planSnapshot.exercises.filter(e=>e.block.includes('SUPERSET')||e.block.includes('CONTRAST')).length,12);assert.equal(JSON.parse(w.localStorage.getItem('oat5.scheduled')).length,0);assert.ok(d.querySelector('.next-in-round'));dom.window.close();
 });
 
-test('weekly templates have five sessions per level, original athlete week and three populated physio plans',()=>{
+test('only six selectable weeks, original athlete week and three populated physio plans',()=>{
  const c=vm.createContext({});vm.runInContext(fs.readFileSync(root+'/data.js','utf8'),c);
  const w=vm.runInContext('WEEKLY_PLANS',c),all=vm.runInContext('ROUTINE_CATALOG',c);
- for(const level of [2,3,4]){const p=w.find(p=>p.id==='week-level-'+level);assert.equal(p.days.length,5);assert.equal(p.level,level);assert.ok(p.days.every(s=>all.some(d=>d.id===s.routineId&&d.difficulty===level)));assert.match(p.days[4].note,/Bàsquet/);}
+ assert.equal(w.length,6);assert.ok(w.every(p=>!p.archive));for(const id of ['week-athletic-titan','week-athletic-spartan']){const p=w.find(p=>p.id===id);assert.equal(p.days.length,5);assert.match(p.days[4].note,/Bàsquet/);}assert.ok(all.some(d=>d.id==='routine-3-forge'));
  assert.deepEqual(Array.from(w.find(p=>p.id==='week-athlete').days,s=>s.routineId),['day1','day2','day3','day4']);
  assert.equal(w.filter(p=>p.placeholder).length,0);assert.ok(w.filter(p=>p.id.startsWith('week-physio-')).every(p=>p.days.length===5&&p.days.every(s=>all.some(d=>d.id===s.routineId))));
  const dom=boot({'oat5.selected':'routine-3-forge','oat5.scheduled':[]}),doc=dom.window.document;
  doc.querySelector('[data-week="week-physio-2"]').click();assert.equal(doc.querySelectorAll('[data-day]').length,5);assert.equal(doc.getElementById('start-session').disabled,false);
  doc.querySelector('[data-week="week-athlete"]').click();assert.equal(doc.querySelectorAll('[data-day]').length,4);
- doc.getElementById('week-archive-select').value='week-level-2';doc.getElementById('week-archive-select').dispatchEvent(new dom.window.Event('change'));assert.equal(doc.querySelectorAll('[data-day]').length,5);doc.querySelector('[data-day="routine-2-flow"]').click();assert.match(doc.getElementById('selected-title').textContent,/FLOW/);doc.getElementById('start-session').click();doc.getElementById('skip-readiness').click();assert.equal(JSON.parse(dom.window.localStorage.getItem('oat5.active')).planSnapshot.id,'routine-2-flow');assert.deepEqual(JSON.parse(dom.window.localStorage.getItem('oat5.scheduled')),[]);dom.window.close();
+ assert.equal(doc.getElementById('week-archive-select'),null);doc.querySelector('[data-week="week-athletic-titan"]').click();assert.equal(doc.querySelectorAll('[data-day]').length,5);doc.querySelector('[data-day="athletic-titan-5"]').click();assert.match(doc.getElementById('selected-title').textContent,/Condicionament/);doc.getElementById('start-session').click();doc.getElementById('skip-readiness').click();assert.equal(JSON.parse(dom.window.localStorage.getItem('oat5.active')).planSnapshot.id,'athletic-titan-5');assert.deepEqual(JSON.parse(dom.window.localStorage.getItem('oat5.scheduled')),[]);dom.window.close();
 });
 
 test('all weekly routines and legacy library exercises have audited fields',()=>{
@@ -159,9 +159,37 @@ test('six primary weekly plans and ten distinct athletic sessions with audited d
  const c=vm.createContext({});vm.runInContext(['data.js','v6.js'].map(f=>fs.readFileSync(root+'/'+f,'utf8')).join('\n'),c);
  const x=JSON.parse(vm.runInContext('JSON.stringify({weeks:WEEKLY_PLANS,plans:ATHLETIC_WEEKS,fields:ATHLETIC_WEEKS.flatMap(w=>w.days.flatMap(d=>d.exercises.map(e=>[e,V6.fields(e)])))})',c));
  assert.equal(x.weeks.filter(w=>!w.archive).length,6);
- assert.ok(x.weeks.filter(w=>w.id.startsWith('week-level-')).every(w=>w.archive));
+ assert.equal(x.weeks.length,6);assert.ok(!x.weeks.some(w=>w.id.startsWith('week-level-')||w.id==='week-recovery'||w.id==='week-archive-base'));
  assert.equal(x.plans.flatMap(w=>w.days).length,10);
  assert.ok(x.plans.every(w=>w.days.length===5));
  for(const [e,f] of x.fields){assert.ok(e.reps&&e.loadAdvice&&f.length,e.name);assert.ok(!f.some(m=>m.key==='rpe'),e.name);}
  assert.equal(x.fields.find(([e])=>e.name==='Landmine RDL to Row')[1][0].label,'DISCOS AFEGITS (kg)');
+});
+
+test('personal records use completed sets and keep paired values from the same set',()=>{
+ const c=vm.createContext({});vm.runInContext(fs.readFileSync(root+'/v6.js','utf8'),c);
+ const rec=(name,sets,extra={})=>JSON.parse(vm.runInContext('JSON.stringify(V6.exerciseRecords('+JSON.stringify({name,...extra})+','+JSON.stringify([{name,sets,machine:extra.machine,intervals:extra.intervals}])+'))',c));
+ let r=rec('DB Bench Press',[{done:true,weight:'22.5',repsDone:'6'},{done:true,weight:'15',repsDone:'12'},{done:false,weight:'100',repsDone:'50'}]);
+ assert.deepEqual(r.map(x=>x.value),['22.5 kg/manuella · 6 reps','12 reps · 15 kg/manuella']);
+ r=rec('Bike steady',[{done:true,distanceKm:8,timeMin:20},{done:true,distanceKm:9,timeMin:30},{done:true,distanceKm:5,timeMin:10}],{metricCode:'timeMin distanceKm watts rpm'});
+ assert.equal(r.find(x=>x.label==='Més distància').value,'9 km · 30 min');assert.equal(r.find(x=>x.label==='Millor velocitat mitjana').value,'30 km/h · 5 km · 10 min');
+ assert.equal(rec('Wall Sit',[{done:true,seconds:30},{done:true,seconds:45}])[0].value,'45 s');
+ assert.equal(rec('Pogo Jumps',[{done:true,repsDone:12}])[0].value,'12 contactes');
+ assert.equal(rec('Landmine RDL to Row',[{done:true,weight:10,repsDone:8}])[0].value,'10 kg discos · 8 seqüències');
+ r=rec('Heavy Farmer Carry',[{done:true,weight:20,distanceM:30},{done:true,weight:15,distanceM:50}]);assert.equal(r[0].value,'20 kg/mà · 30 m');assert.equal(r[1].value,'50 m · 15 kg/mà');
+ assert.equal(rec('DB Bench Press',[{done:true,weight:'',repsDone:''},{done:false,weight:100}]).length,0);
+ r=rec('Close Grip Pull Up',[{done:true,repsDone:6,assistanceKg:15},{done:true,repsDone:3,assistanceKg:5}]);assert.equal(r.find(x=>x.label==='Menys assistència').value,'5 kg assist. · 3 reps');
+ r=rec('Bike intervals',[{done:true,intervalType:'Hard',durationSec:60,distanceKm:.4},{done:true,intervalType:'Chill',durationSec:120,distanceKm:.5}],{machine:'Bike',intervals:[{},{}]});assert.equal(r.find(x=>x.label==='Tram fort més ràpid').value,'24 km/h · 0.4 km · 60 s');assert.equal(r.find(x=>x.label==='Més km · sessió completa').value,'0.9 km · 3 min');
+});
+test('workout records render historic pairs, update on completion and persist through reload',()=>{
+ const history=[{id:'records-test',dayId:'old',finishedAt:1,details:[{name:'DB bench press',sets:[{done:true,weight:22.5,repsDone:6},{done:true,weight:15,repsDone:12},{done:false,weight:99,repsDone:99}]}]}];
+ let dom=boot({'oat5.selected':'routine-3-forge','oat5.history':history}),w=dom.window,d=w.document;
+ assert.equal(d.querySelectorAll('[data-week]').length,6);assert.equal(d.getElementById('week-archive-select'),null);assert.equal(d.querySelector('.install-note'),null);assert.equal(JSON.parse(w.localStorage.getItem('oat5.selected')),'athletic-titan-1');
+ d.getElementById('start-session').click();d.getElementById('skip-readiness').click();
+ let a=JSON.parse(w.localStorage.getItem('oat5.active')),i=a.planSnapshot.exercises.findIndex(e=>e.name==='DB Bench Press'),slot=()=>d.querySelector('[data-record-ex="'+i+'"]').textContent;
+ assert.match(slot(),/22.5 kg\/manuella · 6 reps/);assert.match(slot(),/12 reps · 15 kg\/manuella/);assert.doesNotMatch(slot(),/99/);
+ let row=d.querySelector('[data-ex="'+i+'"][data-set="0"]');for(const [k,v] of [['weight','25'],['repsDone','8']]){const input=row.querySelector('[data-key="'+k+'"]');input.value=v;input.dispatchEvent(new w.Event('input'));}
+ assert.doesNotMatch(slot(),/25 kg/);row.querySelector('.set-done').click();assert.match(slot(),/25 kg\/manuella · 8 reps/);assert.match(slot(),/AVUI/);
+ a=JSON.parse(w.localStorage.getItem('oat5.active'));dom.window.close();dom=boot({'oat5.active':a,'oat5.history':history});w=dom.window;d=w.document;assert.match(slot(),/25 kg\/manuella · 8 reps/);
+ d.querySelector('[data-ex="'+i+'"][data-set="0"] .set-done').click();assert.match(slot(),/22.5 kg\/manuella · 6 reps/);assert.doesNotMatch(slot(),/25 kg/);assert.deepEqual(JSON.parse(w.localStorage.getItem('oat5.history')),history);dom.window.close();
 });

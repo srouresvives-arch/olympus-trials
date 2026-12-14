@@ -315,5 +315,76 @@ const V6 = (() => {
     const s=summary(sets,ex),pu=ex.machine==='Rower'?' s/500m':' s/km';
     return '<div class="v6-summary">Logged '+s.loggedIntervals+'/'+sets.length+' intervals · Total '+f(s.totalDistance,' km')+' · Hard '+f(s.hardDistance,' km')+' · Chill/recovery '+f(s.chillDistance,' km')+'<br>Hard average '+f(s.averageHardSpeed,' km/h')+' / '+f(s.averageHardPace,pu)+' · Chill average '+f(s.averageChillSpeed,' km/h')+' / '+f(s.averageChillPace,pu)+'<br>Best hard '+f(s.bestHardInterval,' km/h')+' · Worst hard '+f(s.worstHardInterval,' km/h')+' · Drop-off (best→worst) '+f(s.dropOff,'%')+'</div>';
   }
-  return {fields,speed,summary,reactionSummary,summaryHTML};
+
+  // Historical records are computed from actual completed sets, never from target prescriptions.
+  function recordName(name) {
+    return String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-‐‑–—]/g,' ').replace(/\s+/g,' ').trim();
+  }
+  function recordNumber(v) { if(v==null||String(v).trim()===''||typeof v==='boolean')return null; const n=Number(v);return Number.isFinite(n)&&n>=0?n:null; }
+  function exerciseRecords(ex,groups,fieldList=fields(ex)||[]) {
+    const names=new Set([recordName(ex.name)]);
+    const candidates=(groups||[]).filter(g=>names.has(recordName(g.name))&&(!ex.intervals||g.machine===ex.machine||(!g.machine&&(g.sets||[]).some(s=>s.machine===ex.machine))));
+    const rows=candidates.flatMap(g=>(g.sets||[]).filter(s=>s.done===true).map(s=>({...s,today:!!g.today})));
+    const val=(r,k)=>recordNumber(r[k]);
+    const fmt=n=>Number(n.toFixed(2)).toString();
+    const available=new Set(fieldList.map(f=>f.key)),has=k=>available.has(k);
+    const title=k=>{const l=(fieldList.find(f=>f.key===k)||{}).label||'';return /CONTACTES/i.test(l)?'contactes':/SEQÜÈNCIES/i.test(l)?'seqüències':/RESPIRACIONS/i.test(l)?'respiracions':/PASSOS/i.test(l)?'passos':/TIRADES/i.test(l)?'tirades':/PARELLES/i.test(l)?'parelles':'reps';};
+    const suffix=k=>{const l=(fieldList.find(f=>f.key===k)||{}).label||'';return /DIRECCIÓ I CAMA/i.test(l)?'/direcció i cama':/DIRECCIÓ/i.test(l)?'/direcció':/CAMA/i.test(l)&&/\//.test(l)?'/cama':/COSTAT/i.test(l)&&/\//.test(l)?'/costat':/PEU/i.test(l)&&/\//.test(l)?'/peu':'';};
+    const kgUnit=k=>{const l=(fieldList.find(f=>f.key===k)||{}).label||'';return /DISCOS/i.test(l)?'kg discos':/PER MANUELLA/i.test(l)?'kg/manuella':/PER MÀ|A LA MÀ/i.test(l)?'kg/mà':/LLAST/i.test(l)?'kg llast':'kg';};
+    const display=(r,k)=>{const n=val(r,k);if(n===null)return '';let u=k==='weight'||k.startsWith('weight')?kgUnit(k):k==='assistanceKg'?'kg assist.':k==='seconds'?'s'+suffix(k):k==='timeMin'?'min':k==='durationSec'?'s':k==='distanceKm'?'km':k==='distanceM'?'m':/Cm$/.test(k)?'cm':k==='speedKmh'?'km/h':k==='watts'?'W':k==='paceSec'?(ex.machine==='Rower'?'s/500 m':'s/km'):k.startsWith('reps')?title(k)+suffix(k):k==='quality'?'/5':'';return fmt(n)+(u?' '+u:'');};
+    const result=[];
+    function best(label,key,context=[],options={}) {
+      const source=options.rows||rows, low=!!options.low, valid=source.filter(r=>{const n=val(r,key);return n!==null&&(options.allowZero?n>=0:n>0)&&(!options.require||options.require(r));});
+      if(!valid.length)return;
+      const tie=context[0];valid.sort((a,b)=>(low?val(a,key)-val(b,key):val(b,key)-val(a,key))||(tie?(val(b,tie)??-1)-(val(a,tie)??-1):0)||Number(a.today)-Number(b.today));
+      const r=valid[0];const parts=[display(r,key),...context.map(k=>display(r,k)).filter(Boolean)];
+      if(options.extra)parts.push(...options.extra(r));
+      result.push({label,value:parts.join(' · '),today:!!r.today});
+    }
+    function pair(w,r,prefix='') {
+      if(has(w))best(prefix+'Més pes',w,has(r)?[r]:[],{allowZero:false});
+      if(has(r))best(prefix+'Més '+title(r),r,has(w)?[w]:[]);
+    }
+    if(ex.reaction){
+      const rr=rows.map(r=>{const dirs=['Left','Right','Front','Back'];const sum=k=>dirs.reduce((n,d)=>n+(val(r,k+d)||0),0);return {...r,cues:sum('cues'),correct:sum('correct'),onTime:sum('onTime')};}).filter(r=>r.cues>0&&r.correct<=r.cues&&r.onTime<=r.correct);
+      for(const [key,label] of [['onTime','Més encerts a temps'],['correct','Més encerts']]){
+        const r=rr.slice().sort((a,b)=>b[key]/b.cues-a[key]/a.cues||b[key]-a[key]||Number(a.today)-Number(b.today))[0];if(r)result.push({label,value:r[key]+'/'+r.cues+(val(r,'targetDistanceM')!==null?' · '+fmt(val(r,'targetDistanceM'))+' m':''),today:r.today});
+      }return result;
+    }
+    if(ex.intervals){
+      const hard=rows.filter(r=>r.intervalType==='Hard').map(r=>({...r,speedKmh:speed(r,ex)}));
+      best('Tram fort més ràpid','speedKmh',['distanceKm','durationSec'],{rows:hard});
+      best('Més distància · tram fort','distanceKm',['durationSec'],{rows:hard});
+      const totals=candidates.flatMap(g=>{
+        const ss=(g.sets||[]).filter(s=>s.done===true),expected=Array.isArray(g.intervals)?g.intervals.length:ex.intervals.length;
+        if(!expected||ss.length!==expected||ss.some(s=>val(s,'distanceKm')===null||!(val(s,'durationSec')>0)))return [];
+        return [{distanceKm:ss.reduce((n,s)=>n+val(s,'distanceKm'),0),timeMin:ss.reduce((n,s)=>n+val(s,'durationSec'),0)/60,today:!!g.today}];
+      });
+      best('Més km · sessió completa','distanceKm',['timeMin'],{rows:totals});
+      if(!result.length){best('Més distància · interval','distanceKm',['durationSec']);}
+      return result;
+    }
+    if(has('weightRowKg')||has('weightFacePullKg')){pair('weightRowKg','repsRow','Rem · ');pair('weightFacePullKg','repsFacePull','Face pull · ');return result;}
+    const rep=has('repsDone'),weight=has('weight'),assist=has('assistanceKg');
+    const distance=['distanceKm','distanceM','distanceCm'].find(has),time=['timeMin','seconds'].find(has);
+    const context=[...(rep?['repsDone']:[]),...(distance?[distance]:[]),...(time?[time]:[])];
+    if(weight)best('Més pes','weight',context);
+    if(rep)best('Més '+title('repsDone'),'repsDone',[...(weight?['weight']:[]),...(assist?['assistanceKg']:[]),...(has('heightCm')?['heightCm']:[]),...(distance?[distance]:[]),...(time?[time]:[])],{extra:r=>weight&&val(r,'weight')===null&&!assist?['kg no anotats']:[]});
+    if(assist)best('Menys assistència','assistanceKg',rep?['repsDone']:[],{allowZero:true,low:true,require:r=>val(r,'repsDone')>0});
+    if(distance)best('Més distància',distance,[...(time?[time]:[]),...(weight?['weight']:[]),...(rep&&!time?['repsDone']:[])]);
+    if(time)best('Més temps',time,[...(distance?[distance]:[]),...(weight?['weight']:[]),...(rep&&!weight&&!distance?['repsDone']:[])]);
+    if(distance==='distanceKm'&&time){
+      const speeds=rows.filter(r=>val(r,distance)>0&&val(r,time)>0).map(r=>({...r,speedKmh:val(r,distance)*3600/(val(r,time)*(time==='timeMin'?60:1))}));
+      best('Millor velocitat mitjana','speedKmh',[distance,time],{rows:speeds});
+    }else if(has('speedKmh'))best('Millor velocitat mitjana','speedKmh',distance?[distance]:[]);
+    if(has('heightCm'))best('Més alçada','heightCm',[...(rep?['repsDone']:[]),...(has('dropHeightCm')?['dropHeightCm']:[])],{extra:r=>has('dropHeightCm')&&val(r,'dropHeightCm')!==null?['caiguda registrada']:[]});
+    for(const [k,l] of [['jump1Cm','Més distància · salt 1'],['jump2Cm','Més distància · salt 2']])if(has(k))best(l,k,rep?['repsDone']:[]);
+    if(has('watts'))best('Més potència registrada','watts',[...(distance?[distance]:[]),...(time?[time]:[])]);
+    if(has('paceSec')&&distance!=='distanceKm')best('Millor ritme','paceSec',[],{low:true});
+    if(!result.length&&has('quality'))best('Millor qualitat','quality',[],{});
+    // Box/drop heights are equipment settings, not performance records; no pain/cadence targets.
+    return result;
+  }
+
+  return {fields,speed,summary,reactionSummary,summaryHTML,recordName,exerciseRecords};
 })();

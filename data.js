@@ -2056,18 +2056,16 @@ const ROUTINE_CATALOG=(()=>{
  return [reset,...PHYSIO_MONTH1,...PHYSIO_MONTH2,...ATHLETIC_WEEKS.flatMap(w=>w.days),...[2,3,4].flatMap(l=>templates.map(t=>({...make(t,l),archive:true}))),...DAYS.map(d=>({...archive(d,d.id,4,'Olympus V6 anterior'),mesocycle:false})),...MESO_DEC.days.filter(d=>d.num!=='DV').map((d,i)=>archive(d,'archive-base-'+i,2,'Olympus base anterior')),...MONTH3.days.map((d,i)=>archive(d,'archive-m3-'+i,d.proposed?3:4,d.proposed?'Complement Olympus · proposta':'Fisio mes 3 · captura original; dosis orientatives'))];
 })();
 
+/* Historical routine IDs remain in ROUTINE_CATALOG solely for compatibility with saved sessions. Retired weeks are not selectable. */
 /* Weekly plans are reusable templates; no calendar records are generated. */
 const WEEKLY_PLANS=(()=>{
  const slots=['Dilluns','Dimarts','Dimecres','Dijous','Divendres'];
- const make=(id,title,level,ids,description,options={})=>({id,title,level,description,...options,days:ids.map((routineId,i)=>({label:slots[i]||'Sessió '+(i+1),routineId,...(i===4&&(id.startsWith('week-level-')||id.startsWith('week-athletic-'))?{note:'Bàsquet si entrenes; Sessió només com a alternativa, no afegida.'}:{})}))});
+ const make=(id,title,level,ids,description,options={})=>({id,title,level,description,...options,days:ids.map((routineId,i)=>({label:slots[i]||'Sessió '+(i+1),routineId,...(i===4&&id.startsWith('week-athletic-')?{note:'Bàsquet si entrenes; Sessió només com a alternativa, no afegida.'}:{})}))});
  return [
   ...ATHLETIC_WEEKS.map(w=>make('week-athletic-'+w.slug,w.title,null,w.days.map(d=>d.id),'5 sessions atlètiques diferents · càrrega ajustable per exercici · divendres alternativa al bàsquet. Dosis suggerides, no prescripció del fisio.')),
-  ...[[2,'FOUNDATION · retorn progressiu','2 rondes, càrrega moderada; acaba amb marge.'],[3,'BUILD · desenvolupament','3 rondes als dies principals; càrrega exigent, amb marge.'],[4,'PERFORMANCE · força i potència','Més exigència i contrast de força/salt si el fisio ho ha validat; no busquis fallada als salts.']].map(([level,title,desc])=>make('week-level-'+level,title,level,['forge','engine','axis','prime','flow'].map(s=>'routine-'+level+'-'+s),desc,{archive:true})),
   make('week-athlete','ATHLETE ORIGINAL · Force / Complex / Spring / Brake',4,['day1','day2','day3','day4'],'4 sessions V6 originals de 90 min. Divendres bàsquet, sense sessió extra.'),
   make('week-physio-1','FISIO · Mes 1',2,PHYSIO_MONTH1.map(d=>d.id),'19–23 octubre 2026 · exercicis i rondes originals. Respiració DL/DC/DV, foot core DT/DJ. Dosis pendents de la pauta; dimarts la captura acaba al bloc C3.'),
   make('week-physio-2','FISIO · Mes 2',3,PHYSIO_MONTH2.map(d=>d.id),'9–13 novembre 2026 · Respiració DL/DC/DV i FOOT CORE DT/DJ. Dosis pendents; dimarts Mobility parcial (A1–A3 i rondes no visibles). Nivell 3/5 orientatiu.'),
   make('week-physio-3','FISIO · Mes 3 parcial',4,['archive-m3-0','archive-m3-1','archive-m3-2','archive-m3-3','archive-m3-4'],'3 captures del fisio i 2 complements Olympus; no és la setmana original completa.'),
-  make('week-archive-base','ARXIU · base atlètica anterior',2,['archive-base-0','archive-base-1','archive-base-2','archive-base-3'],'Pla anterior d’Olympus, conservat sense canvis.',{archive:true}),
-  make('week-recovery','RESET · recuperació',1,['routine-1-reset'],'Sessió independent de recuperació activa.',{archive:true})
  ];
 })();
