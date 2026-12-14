@@ -4,6 +4,7 @@ const V6 = (() => {
 
   // Field lists reviewed against the prescription and equipment, not inferred from the exercise category.
   const metrics = {"reps":["repsDone","REPS",""],"breaths":["repsDone","RESPIRACIONS",""],"contacts":["repsDone","CONTACTES",""],"pairs":["repsDone","PARELLES DE SALTS",""],"pulls":["repsDone","TIRADES",""],"load":["weight","CÀRREGA (kg)","kg","0.5"],"db":["weight","KG PER MANUELLA","kg","0.5"],"cable":["weight","KG SI POLITJA","kg","0.5"],"assist":["assistanceKg","ASSISTÈNCIA MÀQUINA (kg)","kg","0.5"],"time":["seconds","TEMPS (s)","s","0.5"],"timeMin":["timeMin","TEMPS (min)","min","0.5"],"distanceKm":["distanceKm","DISTÀNCIA (km)","km","0.01"],"route":["distanceM","DISTÀNCIA (m)","m","0.5"],"routeSide":["distanceM","METRES / COSTAT","m","0.5"],"height":["heightCm","ALÇADA SALT (cm, si mesures)","cm","0.5"],"box":["boxHeightCm","ALÇADA CAIXA (cm)","cm","0.5"],"distance":["distanceCm","DISTÀNCIA SALT (cm, si mesures)","cm","0.5"],"drop":["dropHeightCm","ALÇADA CAIGUDA (cm)","cm","0.5"],"jump1":["jump1Cm","SALT 1 (cm, si mesures)","cm","0.5"],"jump2":["jump2Cm","SALT 2 (cm, si mesures)","cm","0.5"],"effort":["rpe","ESFORÇ /10","","0.5",10],"quality":["quality","QUALITAT /5","","1",5],"watts":["watts","POTÈNCIA (W)","W"],"rpm":["cadence","CADÈNCIA (rpm)","rpm"],"weightRow":["weightRowKg","REM (kg)","kg","0.5"],"weightFace":["weightFacePullKg","FACE PULL (kg)","kg","0.5"],"repsRow":["repsRow","REPS REM",""],"repsFace":["repsFacePull","REPS FACE PULL",""]};
+  Object.assign(metrics,{ballast:["weight","LLAST AFEGIT (kg, opcional)","kg","0.5"],optionalLoad:["weight","CÀRREGA OPCIONAL (kg)","kg","0.5"],complexLoad:["weight","KG BARRA TOTAL / KG PER MANUELLA","kg","0.5"],complexReps:["repsDone","SEQÜÈNCIES COMPLETES",""],deadliftReps:["repsDone","REPS DEADLIFT",""],bandLoad:["weight","KG SI POLITJA (no banda)","kg","0.5"]});
   const audited = {
   "banded ankle mobility": "reps side",
   "hip internal rotation top 3": "reps side",
@@ -42,9 +43,9 @@ const V6 = (() => {
   "pogos reactius": "contacts",
   "back squat": "load reps effort",
   "seated soleus calf raise": "load reps effort",
-  "deadlift → hang clean → front squat → push press": "load reps effort",
-  "weighted dips": "load reps effort",
-  "ez-bar curl → overhead press": "load reps effort",
+  "deadlift → hang clean → front squat → push press": "complexLoad complexReps effort",
+  "weighted dips": "ballast reps effort",
+  "ez-bar curl → overhead press": "load complexReps effort",
   "goblet squat": "load reps effort",
   "cable row": "load reps effort",
   "lat pulldown": "load reps effort",
@@ -52,10 +53,10 @@ const V6 = (() => {
   "seated soleus raise": "load reps effort",
   "barbell hip thrust": "load reps effort",
   "weighted sissy squat": "load reps effort",
-  "man maker": "db reps effort",
-  "db hammer curl → arnold press": "db reps effort",
-  "db renegade row → push-up": "db reps effort",
-  "db hammer curl → push press": "db reps effort",
+  "man maker": "db complexReps effort",
+  "db hammer curl → arnold press": "db complexReps effort",
+  "db renegade row → push-up": "db complexReps effort",
+  "db hammer curl → push press": "db complexReps effort",
   "db bench press": "db reps effort",
   "db hammer curl": "db reps effort",
   "db shoulder press": "db reps effort",
@@ -66,7 +67,7 @@ const V6 = (() => {
   "landmine clean → rotational press": "load reps side effort",
   "landmine thruster → rotation": "load reps side effort",
   "leg extension unilateral": "load reps side effort",
-  "side plank + row": "load reps side effort",
+  "side plank + row": "bandLoad reps side effort",
   "barbell step ups": "load reps side effort",
   "kb curtsy lunge": "load reps side effort",
   "deadbug con peso isométrico": "load reps side effort",
@@ -84,11 +85,11 @@ const V6 = (() => {
   "single arm bench row": "db reps side effort",
   "single arm db bench press": "db reps side effort",
   "alternating db hammer curl": "db reps side effort",
-  "step-up → knee drive": "reps side load effort",
+  "step-up → knee drive": "optionalLoad reps side effort",
   "pallof press": "cable reps side effort",
   "pallof press estàtic": "cable reps side effort",
   "press pallof con desplazamiento lateral": "cable reps side effort",
-  "close grip pull up": "reps assist effort",
+  "close grip pull up": "reps ballast assist effort",
   "cmj → stick": "reps height quality",
   "approach jump": "reps height quality",
   "skater hop → vertical jump → stick": "reps side height quality",
@@ -107,16 +108,47 @@ const V6 = (() => {
   "heavy farmer carry": "db route effort",
   "heavy front-rack carry": "db route effort",
   "farmer carry": "db route effort",
-  "suitcase carry pesat": "db routeSide effort",
+  "suitcase carry pesat": "load routeSide effort",
   "reverse sled drag": "load route effort",
   "heavy sled push": "load route effort",
   "heavy sled push/drag continuous": "load route timeMin effort",
   "heavy cable/sled rope pull": "load pulls effort",
   "plate ground-to-overhead → overhead hold": "load reps time effort",
-  "trap bar deadlift → farmer carry": "load reps route effort",
+  "trap bar deadlift → farmer carry": "load deadliftReps route effort",
   "cable row → face pull": "weightRow repsRow weightFace repsFace effort",
   "bike steady": "timeMin distanceKm watts rpm effort",
-  "bàsquet": "timeMin effort"
+  "bàsquet": "timeMin effort",
+  "step-down lent": "reps side quality",
+  "tibialis raise": "reps effort",
+  "weighted pull-up": "ballast reps effort",
+  "db incline bench": "db reps effort",
+  "chest-supported row": "load reps effort",
+  "half-kneeling landmine press": "load reps side effort",
+  "bike z2": "timeMin distanceKm watts rpm effort",
+  "copenhagen plank": "time side",
+  "lateral step-down": "reps side quality",
+  "single-leg rdl": "load reps side effort",
+  "standing calf raise unilateral": "optionalLoad reps side effort",
+  "med-ball slam": "load reps effort",
+  "chin-up": "reps ballast assist effort",
+  "landmine rotational press": "load reps side effort",
+  "suitcase carry": "load routeSide effort",
+  "bike / rower intervals": "timeMin distanceKm effort",
+  "pogos": "contacts",
+  "snap-down": "reps quality",
+  "countermovement jump": "reps height quality",
+  "lateral bound + stick": "reps side distance quality",
+  "med-ball chest throw": "load reps effort",
+  "explosive push-up": "reps quality",
+  "pull-up": "reps ballast assist effort",
+  "run / walk": "timeMin distanceKm effort",
+  "step-up + knee drive": "optionalLoad reps side effort",
+  "acceleration → brake": "reps route quality",
+  "lateral shuffle → stick": "reps side route quality",
+  "trap-bar deadlift": "load reps effort",
+  "dips": "reps ballast assist effort",
+  "pull-ups": "reps ballast assist effort",
+  "airbike / bike intervals": "timeMin distanceKm effort"
 };
   function auditedFields(ex) {
     const codes = audited[String(ex.name||'').trim().toLowerCase()];
@@ -125,16 +157,18 @@ const V6 = (() => {
     const side=tokens.includes('side'), foot=tokens.includes('foot'), direction=tokens.includes('direction');
     return tokens.filter(key=>!['side','foot','direction'].includes(key)).map(key=>{
       const [k,base,unit,step,max]=metrics[key];
-      const perLimb= /\/\s*cama/i.test(ex.reps||'') ? ' / CAMA' : ' / COSTAT';
+      const perLimb= /\/\s*cama/i.test(ex.reps||'') || /single.leg|step.up|step.down|split squat|leg extension|staggered rdl|curtsy lunge|frontissa a una cama/i.test(ex.name||'') ? ' / CAMA' : ' / COSTAT';
       let label=base;
       if(k==='repsDone')label+=direction?' / DIRECCIÓ I CAMA':foot?' / PEU':side?perLimb:'';
       if(k==='seconds' && (side || /\/\s*(cama|costat)/i.test(ex.reps||'')))label+=perLimb;
       if(k==='seconds' && ex.name==='Plate Ground-to-Overhead → Overhead Hold')label='TEMPS SOSTINGUT FINAL (s)';
+      if(k==='weight' && /farmer carry|front-rack carry/i.test(ex.name||'') && key==='db')label='KG PER MÀ';
+      if(k==='weight' && /suitcase carry/i.test(ex.name||''))label='KG A LA MÀ';
       return field(k,label,unit,step,max);
     });
   }
   function fields(ex) {
-    if (ex.intervals) return [field('distanceKm','DISTANCE','km','0.001'),field('speedKmh','AVG SPEED','km/h','0.1'),...(['Rower','Treadmill'].includes(ex.machine)?[field('paceSec','PACE',ex.machine==='Rower'?'s/500m':'s/km')]:[]),...(ex.machine==='Treadmill'?[]:[field('watts','WATTS','W')]),field('cadence',ex.machine==='Rower'||ex.machine==='Treadmill'?'SPM':'RPM',ex.machine==='Rower'||ex.machine==='Treadmill'?'spm':'rpm'),field('rpe','RPE','','0.5',10)];
+    if (ex.intervals) return [field('distanceKm','DISTÀNCIA (km)','km','0.001'),field('speedKmh','VELOCITAT MITJANA (km/h)','km/h','0.1'),...(['Rower','Treadmill'].includes(ex.machine)?[field('paceSec',ex.machine==='Rower'?'RITME (s/500 m)':'RITME (s/km)',ex.machine==='Rower'?'s/500m':'s/km')]:[]),...(ex.machine==='Treadmill'?[]:[field('watts','POTÈNCIA (W)','W')]),field('cadence',ex.machine==='Rower'?'PALEJADES/min':ex.machine==='Treadmill'?'PASSOS/min':'CADÈNCIA (rpm)',ex.machine==='Rower'||ex.machine==='Treadmill'?'spm':'rpm'),field('rpe','ESFORÇ /10','','0.5',10)];
     if (ex.reaction) return ['Left','Right','Front','Back'].flatMap(d=>[field('cues'+d,d+' cues'),field('correct'+d,d+' correct'),field('onTime'+d,d+' on time')]);
     const reviewed=auditedFields(ex); if(reviewed) return reviewed;
     if (ex.track) return ex.track.map(([k,l,u])=>field(k,l,u,'0.5')).concat([field('repsDone','REPS'),field('rpe','RPE','','0.5',10),field('pain','KNEE PAIN','','1',10),field('quality','QUALITY /5','','1',5)]);

@@ -52,7 +52,7 @@ test('every active exercise has an explicit, unique and dimensionally valid fiel
   assert.deepEqual(fields('Jump Rope'),['seconds']);
   assert.deepEqual(fields('Frontissa a una cama amb suport'),['repsDone']);
   assert.deepEqual(fields('Hamstring Slide'),['repsDone','rpe']);
-  assert.deepEqual(fields('Close Grip Pull Up'),['repsDone','assistanceKg','rpe']);
+  assert.deepEqual(fields('Close Grip Pull Up'),['repsDone','weight','assistanceKg','rpe']);
   assert.ok(!fields('Heavy Farmer Carry').includes('repsDone'));
   assert.ok(fields('Lateral jump with rotation to 2 legs landing.').includes('distanceCm'));
   assert.ok(!fields('Lateral jump with rotation to 2 legs landing.').includes('heightCm'));
@@ -97,4 +97,22 @@ test('weekly templates have five sessions per level, original athlete week and t
  doc.querySelector('[data-week="week-physio-1"]').click();assert.equal(doc.querySelectorAll('.pending-day').length,5);assert.equal(doc.getElementById('start-session').disabled,true);
  doc.querySelector('[data-week="week-athlete"]').click();assert.equal(doc.querySelectorAll('[data-day]').length,4);
  doc.querySelector('[data-week="week-level-2"]').click();assert.equal(doc.querySelectorAll('[data-day]').length,5);doc.querySelector('[data-day="routine-2-flow"]').click();assert.match(doc.getElementById('selected-title').textContent,/FLOW/);doc.getElementById('start-session').click();doc.getElementById('skip-readiness').click();assert.equal(JSON.parse(dom.window.localStorage.getItem('oat5.active')).planSnapshot.id,'routine-2-flow');assert.deepEqual(JSON.parse(dom.window.localStorage.getItem('oat5.scheduled')),[]);dom.window.close();
+});
+
+test('all weekly routines and legacy library exercises have audited fields',()=>{
+ const c=vm.createContext({});vm.runInContext(['data.js','legacy-data.js','v6.js'].map(f=>fs.readFileSync(root+'/'+f,'utf8')).join('\n'),c);
+ const rows=JSON.parse(vm.runInContext('JSON.stringify([...ROUTINE_CATALOG,...LEGACY_DAYS,...MESO_DEC.days,...MONTH3.days].flatMap(d=>d.exercises).map(e=>[e,V6.fields(e)]))',c));
+ for(const [e,f] of rows){assert.ok(f?.length,e.name);assert.equal(new Set(f.map(x=>x.key)).size,f.length,e.name);assert.ok(f.every(x=>x.key&&x.label&&x.step),e.name);}
+ const field=name=>rows.find(([e])=>e.name===name)[1];
+ const keys=name=>field(name).map(f=>f.key);
+ assert.deepEqual(keys('Wall Sit'),['seconds','rpe']);
+ assert.deepEqual(keys('Copenhagen Plank'),['seconds']);
+ assert.deepEqual(keys('Pogos'),['repsDone']);
+ assert.deepEqual(keys('Run / Walk'),['timeMin','distanceKm','rpe']);
+ assert.deepEqual(keys('Close Grip Pull Up'),['repsDone','weight','assistanceKg','rpe']);
+ assert.match(field('Weighted Dips')[0].label,/LLAST/);
+ assert.match(field('Heavy Farmer Carry')[0].label,/PER MÀ/);
+ assert.deepEqual(keys('Cable Row → Face Pull'),['weightRowKg','repsRow','weightFacePullKg','repsFacePull','rpe']);
+ assert.ok(!keys('Treadmill V6 Intervals').includes('watts'));
+ assert.ok(!keys('Bike V6 Intervals · 1 min fort / 1 min controlat · final moderat').includes('paceSec'));
 });

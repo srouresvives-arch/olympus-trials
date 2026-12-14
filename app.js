@@ -170,7 +170,7 @@
       {key:'bestHardInterval',label:'BEST HARD SPEED',unit:'km/h'},{key:'worstHardInterval',label:'WORST HARD SPEED',unit:'km/h'},{key:'dropOff',label:'DROP-OFF',unit:'%'}]);
     var hasWeight = fields.some(function (f) { return f.key === "weight"; });
     var hasReps = fields.some(function (f) { return f.key === "repsDone"; });
-    if (hasWeight && hasReps) fields.push({ key: "volume", label: "VOLUM", unit: "kg·rep" });
+    if (hasWeight && hasReps && !fields.some(f=>f.key==="assistanceKg") && !/weighted (pull-up|dips)/i.test(ex.name||"")) fields.push({ key: "volume", label: "CÀRREGA REGISTRADA × REPS", unit: "kg·rep" });
     return fields;
   }
 
@@ -194,8 +194,8 @@
     }
     var vals = done.map(function (set) { return numberOrNull(set[metricKey]); }).filter(function (v) { return v != null; });
     if (!vals.length) return null;
-    if (metricKey === "weight" || metricKey === "heightCm" || metricKey === "distanceCm" || metricKey === "seconds") return Math.max.apply(null, vals);
-    if (["speedKmh","paceSec","watts","cadence","quality","pain"].includes(metricKey)) return vals.reduce((n,v)=>n+v,0)/vals.length;
+    if (["weight","weightRowKg","weightFacePullKg","heightCm","distanceCm","seconds","jump1Cm","jump2Cm","boxHeightCm","dropHeightCm"].includes(metricKey)) return Math.max.apply(null, vals);
+    if (["speedKmh","paceSec","watts","cadence","quality","pain","assistanceKg"].includes(metricKey)) return vals.reduce((n,v)=>n+v,0)/vals.length;
     if (metricKey === "rpe") return vals.reduce(function (a,b) { return a+b; }, 0) / vals.length;
     return vals.reduce(function (a,b) { return a+b; }, 0);
   }
@@ -209,7 +209,7 @@
   function uniqueExerciseNames() {
     var seen = {};
     var names = [];
-    ROUTINE_CATALOG.concat(MESO_DEC.days,MONTH3.days).forEach(function (d) {
+    ROUTINE_CATALOG.concat(MESO_DEC.days,MONTH3.days,typeof LEGACY_DAYS==="undefined"?[]:LEGACY_DAYS).forEach(function (d) {
       d.exercises.forEach(function (ex) {
         if (!seen[ex.name]) { seen[ex.name] = true; names.push(ex.name); }
       });
@@ -1041,9 +1041,9 @@
     ];
     var groups = session.details.map(function(detail){
       var visibleSets=(detail.sets||[]).map(function(set,idx){
-        var current=trackingFor(detail).map(f=>[f.key,f.label,f.unit]);
+        var current=editorTrackingFor(detail).map(f=>[f.key,f.label,f.unit]);
         var legacy=fieldMeta.concat([["pain","DOLOR GENOLL (anterior)",""],["quality","QUALITAT (anterior)",""],["paceSec","RITME (anterior)",detail.machine==="Rower"?"s/500m":"s/km"]]);
-        var metaFields=current.concat([["durationSec","DURATION","s"],["targetDistanceM","TARGET","m"]],legacy.filter(f=>!current.some(x=>x[0]===f[0])));
+        var metaFields=current.concat([["durationSec","TEMPS PRESCRIT","s"],["targetDistanceM","DISTÀNCIA OBJECTIU","m"]],legacy.filter(f=>!current.some(x=>x[0]===f[0])));
         var vals=metaFields.map(function(meta){
           var raw=set[meta[0]];
           if(raw===""||raw==null) return null;
@@ -1113,7 +1113,7 @@
     var ex=(detail.intervals || detail.reaction || detail.track || detail.reps ? detail : findExerciseByName(detail.name)) || {name:detail.name};
     var fields=trackingFor(ex);
     // Keep old measurements editable only when a value actually exists.
-    var prior=[["weight","KG (anterior)","kg","0.5"],["repsDone","REPS (anteriors)","","1"],["seconds","SEGONS (anteriors)","s","0.5"],["timeMin","MINUTS (anteriors)","min","0.5"],["rpe","ESFORÇ (anterior)","","0.5",10],["pain","DOLOR GENOLL (anterior)","","1",10],["quality","QUALITAT (anterior)","","1",5],["paceSec","RITME (anterior)",detail.machine==="Rower"?"s/500m":"s/km","1"],["heightCm","ALÇADA (anterior)","cm","0.5"],["distanceCm","DISTÀNCIA (anterior)","cm","0.5"],["distanceM","METRES (anteriors)","m","0.5"],["distanceKm","KM (anteriors)","km","0.01"]];
+    var prior=[["weight","KG (anterior)","kg","0.5"],["repsDone","REPS (anteriors)","","1"],["seconds","SEGONS (anteriors)","s","0.5"],["timeMin","MINUTS (anteriors)","min","0.5"],["rpe","ESFORÇ (anterior)","","0.5",10],["pain","DOLOR GENOLL (anterior)","","1",10],["quality","QUALITAT (anterior)","","1",5],["paceSec","RITME (anterior)",detail.machine==="Rower"?"s/500m":"s/km","1"],["heightCm","ALÇADA (anterior)","cm","0.5"],["distanceCm","DISTÀNCIA (anterior)","cm","0.5"],["distanceM","METRES (anteriors)","m","0.5"],["distanceKm","KM (anteriors)","km","0.01"],["assistanceKg","ASSISTÈNCIA (anterior)","kg","0.5"],["speedKmh","VELOCITAT (anterior)","km/h","0.1"],["watts","POTÈNCIA (anterior)","W","1"],["cadence","CADÈNCIA (anterior)","","1"],["boxHeightCm","CAIXA (anterior)","cm","0.5"],["dropHeightCm","CAIGUDA (anterior)","cm","0.5"],["jump1Cm","SALT 1 (anterior)","cm","0.5"],["jump2Cm","SALT 2 (anterior)","cm","0.5"],["weightRowKg","REM (anterior)","kg","0.5"],["weightFacePullKg","FACE PULL (anterior)","kg","0.5"],["repsRow","REPS REM (anteriors)","","1"],["repsFacePull","REPS FACE PULL (anteriors)","","1"]];
     return fields.concat(prior.filter(([key])=>!fields.some(f=>f.key===key) && (detail.sets||[]).some(set=>set[key]!==""&&set[key]!=null)).map(([key,label,unit,step,max])=>({key,label,unit,step,max})));
   }
 
