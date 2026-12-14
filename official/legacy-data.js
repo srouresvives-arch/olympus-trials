@@ -10,7 +10,7 @@ const LEGACY_DAYS = [
     ["Chest-Supported Row",3,"8-10","COS SENCER",60,"Pausa lleu al final del rem."],
     ["Half-Kneeling Landmine Press",2,"8 / costat","COS SENCER",60,"Gluti actiu. No compensis amb lumbar."],
     ["Farmer Carry",2,"30-40 m","COS SENCER",60,"Alt i compacte. Passos curts."],
-    ["Bike Z2",1,"20-25 min","MOTOR",0,"RPE 3-4. Conversa possible."]
+    ["Bike Z2",1,"20-25 min","MOTOR",0,"Ritme suau. Conversa possible."]
   ]},
   {id:"day2",num:"02",title:"POSTERIOR + LATERAL",subtitle:"Hamstrings, adductors, control lateral + intervals",tone:"coral",exercises:[
     ["Nordic Hamstring",3,"4-6","GENOLL + CAMA",60,"Frena la caiguda. Para abans de perdre la línia."],
@@ -23,7 +23,7 @@ const LEGACY_DAYS = [
     ["DB Bench Press",3,"8-10","COS SENCER",60,"Pressiona ràpid, baixa controlat."],
     ["Landmine Rotational Press",2,"8 / costat","COS SENCER",60,"Rota des de terra i maluc."],
     ["Suitcase Carry",2,"30 m / costat","COS SENCER",60,"No t'inclinis."],
-    ["Bike / Rower Intervals",4,"3' fort + 2' suau","MOTOR",0,"RPE 7-8 als blocs forts. Potent però repetible."]
+    ["Bike / Rower Intervals",4,"3' fort + 2' suau","MOTOR",0,"Blocs forts, potents però repetibles."]
   ]},
   {id:"day3",num:"03",title:"SPRING",subtitle:"Elasticitat, landings + running",tone:"yellow",exercises:[
     ["Pogos",3,"15 contactes","GENOLL + CAMA",60,"Contacte curt amb terra. Para si perds ritme o control."],
@@ -42,10 +42,10 @@ const LEGACY_DAYS = [
     ["Single-Leg Calf Raise",3,"10 / cama","GENOLL + CAMA",45,"Recorregut complet. Sense rebot."],
     ["Acceleration → Brake",3,"3 reps","GENOLL + CAMA",90,"5-7 m i frena en 2-3 passos. Qualitat abans de velocitat."],
     ["Lateral Shuffle → Stick",3,"3 / costat","GENOLL + CAMA",90,"Desplaça i clava. Pelvis i genoll controlats."],
-    ["Trap-Bar Deadlift",3,"5","COS SENCER",75,"RPE 7. Barra ràpida, posició sòlida."],
+    ["Trap-Bar Deadlift",3,"5","COS SENCER",75,"Càrrega exigent amb marge. Barra ràpida, posició sòlida."],
     ["Dips",3,"6-10","COS SENCER",60,"Rang que puguis controlar."],
     ["Pull-Ups",3,"6-8","COS SENCER",60,"No persegueixis fallo muscular."],
     ["Heavy Sled Push",2,"20 m","COS SENCER",60,"Passos potents. No perdis angle de tronc."],
-    ["AirBike / Bike Intervals",8,"1' fort + 1' recuperació","MOTOR",0,"RPE 8, repetible. L'última ronda ha de continuar sent forta."]
+    ["AirBike / Bike Intervals",8,"1' fort + 1' recuperació","MOTOR",0,"Ritme fort, repetible. L'última ronda ha de continuar sent forta."]
   ]}
 ].map(function(d){d.exercises=d.exercises.map(function(x){return{name:x[0],sets:x[1],reps:x[2],block:x[3],rest:x[4],cue:x[5]}});return d;});

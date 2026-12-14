@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <title>Olympus Athlete · Oficial</title>
-  <link rel="stylesheet" href="styles.css?v=7" />
-</head>
+  <link rel="stylesheet" href="styles.css?v=8" />
+<style>.routine-levels{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.routine-levels button{flex:1 1 115px;padding:10px 6px;font-size:12px}.routine-levels .selected-level{background:#2454ff;color:white;border-color:#2454ff}.routine-archive-label{display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0 14px}.next-in-round{outline:2px solid #2454ff;outline-offset:2px}#routine-catalog-list details{padding:10px 0;border-top:1px solid #8883}#routine-catalog-list summary{font-weight:700;cursor:pointer} .routine-levels .week-choice{flex:1 1 100%;text-align:left;padding:12px 14px;font-size:14px}.routine-archive-label select{min-width:0;max-width:100%;flex:1}.pending-day{opacity:.65;cursor:default}.week-day-note{font-weight:650}.weekly-plan-day{padding:10px 0;border-bottom:1px solid #8883}.weekly-plan-card>.primary{margin-top:12px}.weekly-plan-day>.secondary{margin-top:8px}</style></head>
 <body>
   <main class="app">
     <section id="screen-plan" class="screen active">
@@ -25,7 +25,7 @@
       <section class="hero">
         <small>HYBRID ATHLETE</small>
         <h1>Força. Elasticitat. Motor. Control.</h1>
-        <p>Quatre dies per reconstruir capacitat atlètica amb una càrrega que puguis repetir setmana rere setmana.</p>
+        <p>Escull una setmana completa segons l’estil i adapta les càrregues. Divendres, el bàsquet substitueix la sessió alternativa.</p>
       </section>
 
       <section class="athlete-card">
@@ -47,14 +47,14 @@
         </div>
       </section>
 
-      <div class="section-head"><h2>Els 4 dies</h2><span>Toca per seleccionar</span></div>
+      <div class="section-head"><h2>Tria la setmana</h2><span>Plans complets</span></div><div id="routine-levels" class="routine-levels"></div><label class="routine-archive-label">Altres plans <select id="week-archive-select" aria-label="Arxiu de plans setmanals"></select></label><p id="weekly-summary-note" class="screen-intro"></p>
       <div id="day-grid" class="days"></div>
 
       <section class="today-card">
         <div id="selected-num" class="eyebrow"></div>
         <h3 id="selected-title"></h3>
         <p id="selected-subtitle"></p>
-        <div class="pill-row"><span class="pill">GENOLL 30'</span><span class="pill">COS SENCER 30'</span><span class="pill">MOTOR 30'</span></div>
+        <div class="pill-row"><span class="pill">FORÇA + CONTROL</span><span class="pill">TRIA LLIURE</span></div>
         <div class="two-actions">
           <button id="view-selected-plan" class="secondary">VEURE PLA</button>
           <button id="start-session" class="primary">INICIAR SESSIÓ</button>
@@ -118,12 +118,11 @@
         <div class="editor-head"><div><small>EDITAR ENTRENO</small><h3 id="editor-session-title"></h3></div><button id="editor-close" class="icon-btn">×</button></div>
         <label>DATA<input id="edit-date" type="date"></label>
         <label>DURACIÓ (MIN)<input id="edit-duration" type="number" min="0" max="600" step="1"></label>
-        <label>RPE MIG<input id="edit-rpe" type="number" min="0" max="10" step="0.5"></label>
         <label>SÈRIES COMPLETES<input id="edit-sets" type="number" min="0" max="200" step="1"></label>
 
         <div class="session-physical-editor-head">
           <div><small>SESSIÓ FÍSICA</small><h4>Exercicis i sèries</h4></div>
-          <span>kg · reps · RPE · km · min · cm...</span>
+          <span>kg · reps · km · min · cm...</span>
         </div>
         <div id="edit-session-details" class="edit-session-details"></div>
 
@@ -151,32 +150,14 @@
         <button id="new-plan" class="add-btn">+ PLA</button>
       </div>
       <p class="screen-intro">Guarda plans físics, rutines, notes o blocs d'entrenament i consulta'ls sense iniciar cap sessió.</p>
-      <section class="today-card" id="mesocycle-card">
-        <small>PROPOSTA · 4 SETMANES</small><h3>Base atlètica · desembre</h3>
-        <p>Dll força i salts · Dmt peu, tren superior i bici · Dmc força unilateral · Dj peu, tren superior i bici · Dv preparació i bàsquet.</p>
-        <p>Setmanes 1–3: ajusta la càrrega segons tècnica i sensacions. Setmana 4: menys sèries per assimilar el treball. Revisa la proposta i adapta-la a les teves indicacions professionals.</p>
-        <details><summary>Veure els cinc entrenaments</summary><div id="mesocycle-preview"></div></details>
-        <label>INICI DEL MESOCICLE (DILLUNS)<input type="date" id="mesocycle-start" value="2026-12-14"></label>
-        <button class="primary" id="mesocycle-add">AFEGIR 4 SETMANES AL CALENDARI</button>
-        <p id="mesocycle-status" role="status"></p>
-      </section>
-      <section class="today-card" id="month3-card">
-        <small>MES 3 · 5 SESSIONS</small><h3>Setmana de dilluns a divendres</h3>
-        <p><b>Originals:</b> dilluns, dimecres i divendres. <b>Propostes sense salts:</b> dimarts, cadena posterior i tracció; dijous, tronc i tren superior.</p>
-        <p>Als 3 originals, les rondes es mantenen; les dosis que no eren a les captures són orientatives. Els 2 dies complementaris no són prescripcions del fisio.</p>
-        <p>Primera setmana: prova només un dels dos dies nous, amb 2 rondes també als blocs de força. Si el genoll es queixa aquell vespre o l’endemà, redueix la càrrega. No ho acumulis amb el mesocicle base.</p>
-        <details><summary>Veure els 5 entrenaments</summary><div id="month3-preview"></div></details>
-        <label>DILLUNS DE LA SETMANA<input type="date" id="month3-start" value="2026-12-07"></label>
-        <button class="primary" id="month3-add">AFEGIR LES SESSIONS AL CALENDARI</button>
-        <p id="month3-status" role="status"></p>
-      </section>
+      <section class="today-card"><h3>Biblioteca de setmanes</h3><p>Escull TITAN, SPARTAN, ATHLETE ORIGINAL o un dels tres mesos del fisio. No es creen cites al calendari.</p><p>Fes els tres exercicis per ronda sense fallada tècnica. El treball de salts requereix qualitat i recuperació. Divendres, la sessió alternativa només substitueix el bàsquet si no entrenes. Si apareix inflor, dolor creixent o inestabilitat, redueix càrrega i consulta el fisio.</p></section><div id="routine-catalog-list"></div><h3>Plans personals guardats</h3>
       <div id="custom-plan-list" class="custom-plan-list"></div>
 
       <section id="plan-editor" class="editor-card" hidden>
         <div class="editor-head"><div><small id="plan-editor-kicker">NOU PLA</small><h3 id="plan-editor-title">Crear pla</h3></div><button id="plan-editor-close" class="icon-btn">×</button></div>
         <label>NOM DEL PLA<input id="plan-name" type="text" maxlength="80" placeholder="Ex: Explosivitat + dunk"></label>
-        <label>OBJECTIU / FOCUS<input id="plan-focus" type="text" maxlength="120" placeholder="Ex: Potència, salts i genoll"></label>
-        <label>CONTINGUT<textarea id="plan-content" rows="10" maxlength="5000" placeholder="Un exercici o bloc per línia.&#10;&#10;Ex:&#10;Pogos 3x15&#10;CMJ 4x3&#10;Trap bar 3x5 @ RPE 7"></textarea></label>
+        <label>DIFICULTAT<select id="plan-difficulty"><option value="">Pendent de classificar</option><option value="1">1/5 · Recovery</option><option value="2">2/5 · Foundation</option><option value="3">3/5 · Build</option><option value="4">4/5 · Performance</option><option value="5">5/5 · Peak</option></select></label><label>OBJECTIU / FOCUS<input id="plan-focus" type="text" maxlength="120" placeholder="Ex: Potència, salts i genoll"></label>
+        <label>CONTINGUT<textarea id="plan-content" rows="10" maxlength="5000" placeholder="Un exercici o bloc per línia.&#10;&#10;Ex:&#10;Pogos 3x15&#10;CMJ 4x3&#10;Trap bar 3x5"></textarea></label>
         <label>NOTES<textarea id="plan-notes" rows="4" maxlength="2000" placeholder="Progressió, sensacions, coses a vigilar..."></textarea></label>
         <div class="editor-actions"><button id="delete-plan" class="danger" hidden>ESBORRAR</button><button id="save-plan" class="primary inline">GUARDAR PLA</button></div>
       </section>
@@ -196,7 +177,7 @@
       <div class="metrics">
         <div class="metric"><small>SESSIONS</small><strong id="metric-sessions">0</strong></div>
         <div class="metric"><small>MINUTS</small><strong id="metric-minutes">0</strong></div>
-        <div class="metric"><small>RPE MIG</small><strong id="metric-rpe">0.0</strong></div>
+        <div class="metric"><small>SÈRIES FETES</small><strong id="metric-sets">0</strong></div>
         <div class="metric"><small>DOLOR RECENT</small><strong id="metric-pain">0/10</strong></div>
       </div>
 
@@ -337,9 +318,13 @@
     </button>
   </nav>
 
-  <script src="legacy-data.js?v=6"></script>
-  <script src="data.js?v=9"></script>
-  <script src="v6.js?v=6"></script>
-  <script src="app.js?v=13"></script>
+  <script src="legacy-data.js?v=7"></script>
+  <script src="data.js?v=15"></script>
+  <script src="v6.js?v=13"></script>
+  <script src="app.js?v=21"></script>
 </body>
 </html>
+
+
+
+
