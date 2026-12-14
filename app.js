@@ -26,7 +26,7 @@
     calPrev: $("calendar-prev"), calNext: $("calendar-next"), calTitle: $("calendar-title"), calGrid: $("calendar-grid"),
     calDayTitle: $("calendar-day-title"), calDayCount: $("calendar-day-count"), calSessions: $("calendar-sessions"),
     sessionEditor: $("session-editor"), editorSessionTitle: $("editor-session-title"), editorClose: $("editor-close"),
-    editDate: $("edit-date"), editDuration: $("edit-duration"), editRpe: $("edit-rpe"), editSets: $("edit-sets"),
+    editDate: $("edit-date"), editDuration: $("edit-duration"), editSets: $("edit-sets"),
     editSessionDetails: $("edit-session-details"), editNewExerciseName: $("edit-new-exercise-name"),
     editNewExerciseBlock: $("edit-new-exercise-block"), editNewExerciseSets: $("edit-new-exercise-sets"), editAddExercise: $("edit-add-exercise"),
     deleteSession: $("delete-session"), saveSessionEdit: $("save-session-edit"),
@@ -35,7 +35,7 @@
     planContent: $("plan-content"), planNotes: $("plan-notes"), savePlan: $("save-plan"), deletePlan: $("delete-plan"),
     pain: $("pain"), stiff: $("stiff"), confidence: $("confidence"), painLabel: $("pain-label"), stiffLabel: $("stiff-label"),
     confidenceLabel: $("confidence-label"), kneeNote: $("knee-note"), saveKnee: $("save-knee"),
-    metricSessions: $("metric-sessions"), metricMinutes: $("metric-minutes"), metricRpe: $("metric-rpe"), metricPain: $("metric-pain"),
+    metricSessions: $("metric-sessions"), metricMinutes: $("metric-minutes"), metricSets: $("metric-sets"), metricPain: $("metric-pain"),
     statExercise: $("stat-exercise"), statMetric: $("stat-metric"), statSummary: $("stat-summary"), statChart: $("stat-chart"), statEmpty: $("stat-empty"),
     athleteScorecard: $("athlete-scorecard"), blockWeekPill: $("block-week-pill"), blockWeekLabel: $("block-week-label"), blockWeekNote: $("block-week-note"),
     blockWeekPrev: $("block-week-prev"), blockWeekNext: $("block-week-next"),
@@ -106,45 +106,36 @@
     var n = ex.name.toLowerCase();
     if (n.indexOf("countermovement jump") >= 0) return [
       { key: "heightCm", label: "CM", unit: "cm", step: "0.5" },
-      { key: "repsDone", label: "REPS", unit: "reps", step: "1" },
-      { key: "rpe", label: "RPE", unit: "", step: "0.5", max: 10 }
+      { key: "repsDone", label: "REPS", unit: "reps", step: "1" }
     ];
     if (n.indexOf("lateral bound") >= 0) return [
       { key: "distanceCm", label: "CM", unit: "cm", step: "1" },
-      { key: "repsDone", label: "REPS", unit: "reps", step: "1" },
-      { key: "rpe", label: "RPE", unit: "", step: "0.5", max: 10 }
+      { key: "repsDone", label: "REPS", unit: "reps", step: "1" }
     ];
     if (n.indexOf("run / walk") >= 0 || n.indexOf("bike") >= 0 || n.indexOf("rower") >= 0 || n.indexOf("airbike") >= 0) return [
       { key: "distanceKm", label: "KM", unit: "km", step: "0.01" },
-      { key: "timeMin", label: "MIN", unit: "min", step: "0.5" },
-      { key: "rpe", label: "RPE", unit: "", step: "0.5", max: 10 }
+      { key: "timeMin", label: "MIN", unit: "min", step: "0.5" }
     ];
     if (n.indexOf("carry") >= 0 || n.indexOf("sled") >= 0) return [
       { key: "weight", label: "KG", unit: "kg", step: "0.5" },
-      { key: "distanceM", label: "M", unit: "m", step: "1" },
-      { key: "rpe", label: "RPE", unit: "", step: "0.5", max: 10 }
+      { key: "distanceM", label: "M", unit: "m", step: "1" }
     ];
     if (n.indexOf("copenhagen plank") >= 0) return [
-      { key: "seconds", label: "SEC", unit: "s", step: "1" },
-      { key: "rpe", label: "RPE", unit: "", step: "0.5", max: 10 }
+      { key: "seconds", label: "SEC", unit: "s", step: "1" }
     ];
     if (n.indexOf("acceleration") >= 0 || n.indexOf("shuffle") >= 0) return [
       { key: "distanceM", label: "M", unit: "m", step: "0.5" },
-      { key: "repsDone", label: "REPS", unit: "reps", step: "1" },
-      { key: "rpe", label: "RPE", unit: "", step: "0.5", max: 10 }
+      { key: "repsDone", label: "REPS", unit: "reps", step: "1" }
     ];
     if (n.indexOf("pogos") >= 0) return [
-      { key: "repsDone", label: "CONTACTES", unit: "contactes", step: "1" },
-      { key: "rpe", label: "RPE", unit: "", step: "0.5", max: 10 }
+      { key: "repsDone", label: "CONTACTES", unit: "contactes", step: "1" }
     ];
     if (n.indexOf("snap-down") >= 0 || n.indexOf("explosive push-up") >= 0) return [
-      { key: "repsDone", label: "REPS", unit: "reps", step: "1" },
-      { key: "rpe", label: "RPE", unit: "", step: "0.5", max: 10 }
+      { key: "repsDone", label: "REPS", unit: "reps", step: "1" }
     ];
     return [
       { key: "weight", label: "KG", unit: "kg", step: "0.5" },
-      { key: "repsDone", label: "REPS", unit: "reps", step: "1" },
-      { key: "rpe", label: "RPE", unit: "", step: "0.5", max: 10 }
+      { key: "repsDone", label: "REPS", unit: "reps", step: "1" }
     ];
   }
 
@@ -365,7 +356,7 @@
     E.goalMetric.innerHTML=metricOptionsFor(ex).filter(function(m){return m.key!=="rpe";}).map(function(m){return '<option value="'+m.key+'" data-unit="'+esc(m.unit)+'">'+esc(m.label)+(m.unit?" ("+esc(m.unit)+")":"")+'</option>';}).join("");
   }
   function renderGoals(history) {
-    var goals=read(KEY.goals,[]);
+    var goals=read(KEY.goals,[]).filter(g=>g.metric!=="rpe");
     E.goalList.innerHTML=goals.length?goals.map(function(g){
       var current=currentGoalValue(g,history), reached=current!=null&&(g.direction==="low"?current<=g.target:current>=g.target);
       var pct=current==null?0:(g.direction==="low"?(g.target/current)*100:(current/g.target)*100); pct=Math.max(0,Math.min(100,pct));
@@ -511,7 +502,7 @@
     history.slice().reverse().forEach(function(session){
       var day=getDay(session.dayId);
       lines.push("","["+new Date(session.finishedAt).toLocaleDateString("ca-ES",{weekday:"short",day:"2-digit",month:"2-digit"})+"] "+day.title+
-        " — "+Math.round((session.durationSec||0)/60)+" min"+(session.recovered?" — SESSIÓ RECUPERADA (sense detall de sets/RPE)":" — RPE "+Number(session.avgRpe||0).toFixed(1)+" — "+(session.completedSets||0)+" sets"));
+        " — "+Math.round((session.durationSec||0)/60)+" min"+(session.recovered?" — SESSIÓ RECUPERADA (sense detall de sèries)":" — "+(session.completedSets||0)+" sèries"));
       if(session.readiness) lines.push("Readiness: energia "+session.readiness.energy+"/5, son "+session.readiness.sleep+"/5, dolor "+session.readiness.pain+"/10, rigidesa "+session.readiness.stiffness+"/3, confiança "+session.readiness.confidence+"/5");
       (session.details||[]).forEach(function(d){var t=setDetailsText(d);if(t)lines.push("• "+t);});
       (session.prs||[]).forEach(function(pr){lines.push("PR: "+pr.exercise+" — "+pr.metric+" "+formatMetricValue(pr.value,pr.unit));});
@@ -643,7 +634,7 @@
       planSnapshot: JSON.parse(JSON.stringify(d)), scheduledId:pendingScheduled && pendingScheduled.id, version:6, id: uid(), dayId: d.id, startedAt: Date.now(), readiness: readiness || null, restEnd: 0, restPaused: false, restRemaining: 0,
       sets: d.exercises.reduce(function (all, ex, exerciseIndex) {
         if(ex.optional) return all;
-        for (var i = 0; i < ex.sets; i++) all.push({ exerciseIndex: exerciseIndex, setIndex: i, ...(ex.intervals?{...ex.intervals[i],machine:ex.machine}:{}), weight: "", repsDone: "", rpe: "", heightCm: "", distanceCm: "", distanceM: "", distanceKm: "", timeMin: "", seconds: "", done: false });
+        for (var i = 0; i < ex.sets; i++) all.push({ exerciseIndex: exerciseIndex, setIndex: i, ...(ex.intervals?{...ex.intervals[i],machine:ex.machine}:{}), weight: "", repsDone: "", heightCm: "", distanceCm: "", distanceM: "", distanceKm: "", timeMin: "", seconds: "", done: false });
         return all;
       }, [])
     };
@@ -1035,7 +1026,7 @@
       return '<div class="session-detail-empty">No hi ha detall per exercici guardat en aquesta sessió.</div>';
     }
     var fieldMeta = [
-      ["weight","KG","kg"],["repsDone","REPS",""],["rpe","RPE",""],["heightCm","ALTURA","cm"],
+      ["weight","KG","kg"],["repsDone","REPS",""],["heightCm","ALTURA","cm"],
       ["distanceCm","DIST","cm"],["distanceM","DIST","m"],["distanceKm","DIST","km"],
       ["timeMin","TEMPS","min"],["seconds","TEMPS","s"]
     ];
@@ -1070,7 +1061,7 @@
       var day = getDay(s.dayId);
       var meta = s.recovered
         ? Math.round((s.durationSec || 0) / 60) + ' min · SESSIÓ RECUPERADA'
-        : Math.round((s.durationSec || 0) / 60) + ' min · RPE ' + Number(s.avgRpe || 0).toFixed(1) + ' · ' + Number(s.completedSets || 0) + ' sets';
+        : Math.round((s.durationSec || 0) / 60) + ' min · ' + Number(s.completedSets || 0) + ' sets';
       var open = expandedSessionId === s.id;
       return '<article class="calendar-session-card"><div class="calendar-session"><div><h3>' + esc(s.planTitle||day.title) + '</h3><p>' + meta + '</p></div>' +
         '<div class="calendar-session-actions"><button data-view-session="' + esc(s.id) + '">' + (open ? 'TANCAR' : 'DADES') + '</button><button data-edit-session="' + esc(s.id) + '">EDITA</button></div></div>' +
@@ -1094,7 +1085,7 @@
   }
 
   function blankSavedSet() {
-    return { done:false, weight:"", repsDone:"", rpe:"", heightCm:"", distanceCm:"", distanceM:"", distanceKm:"", timeMin:"", seconds:"" };
+    return { done:false, weight:"", repsDone:"", heightCm:"", distanceCm:"", distanceM:"", distanceKm:"", timeMin:"", seconds:"" };
   }
 
   function sessionDetailsDraft(session) {
@@ -1113,7 +1104,7 @@
     var ex=(detail.intervals || detail.reaction || detail.track || detail.reps ? detail : findExerciseByName(detail.name)) || {name:detail.name};
     var fields=trackingFor(ex);
     // Keep old measurements editable only when a value actually exists.
-    var prior=[["weight","KG (anterior)","kg","0.5"],["repsDone","REPS (anteriors)","","1"],["seconds","SEGONS (anteriors)","s","0.5"],["timeMin","MINUTS (anteriors)","min","0.5"],["rpe","ESFORÇ (anterior)","","0.5",10],["pain","DOLOR GENOLL (anterior)","","1",10],["quality","QUALITAT (anterior)","","1",5],["paceSec","RITME (anterior)",detail.machine==="Rower"?"s/500m":"s/km","1"],["heightCm","ALÇADA (anterior)","cm","0.5"],["distanceCm","DISTÀNCIA (anterior)","cm","0.5"],["distanceM","METRES (anteriors)","m","0.5"],["distanceKm","KM (anteriors)","km","0.01"],["assistanceKg","ASSISTÈNCIA (anterior)","kg","0.5"],["speedKmh","VELOCITAT (anterior)","km/h","0.1"],["watts","POTÈNCIA (anterior)","W","1"],["cadence","CADÈNCIA (anterior)","","1"],["boxHeightCm","CAIXA (anterior)","cm","0.5"],["dropHeightCm","CAIGUDA (anterior)","cm","0.5"],["jump1Cm","SALT 1 (anterior)","cm","0.5"],["jump2Cm","SALT 2 (anterior)","cm","0.5"],["weightRowKg","REM (anterior)","kg","0.5"],["weightFacePullKg","FACE PULL (anterior)","kg","0.5"],["repsRow","REPS REM (anteriors)","","1"],["repsFacePull","REPS FACE PULL (anteriors)","","1"]];
+    var prior=[["weight","KG (anterior)","kg","0.5"],["repsDone","REPS (anteriors)","","1"],["seconds","SEGONS (anteriors)","s","0.5"],["timeMin","MINUTS (anteriors)","min","0.5"],["pain","DOLOR GENOLL (anterior)","","1",10],["quality","QUALITAT (anterior)","","1",5],["paceSec","RITME (anterior)",detail.machine==="Rower"?"s/500m":"s/km","1"],["heightCm","ALÇADA (anterior)","cm","0.5"],["distanceCm","DISTÀNCIA (anterior)","cm","0.5"],["distanceM","METRES (anteriors)","m","0.5"],["distanceKm","KM (anteriors)","km","0.01"],["assistanceKg","ASSISTÈNCIA (anterior)","kg","0.5"],["speedKmh","VELOCITAT (anterior)","km/h","0.1"],["watts","POTÈNCIA (anterior)","W","1"],["cadence","CADÈNCIA (anterior)","","1"],["boxHeightCm","CAIXA (anterior)","cm","0.5"],["dropHeightCm","CAIGUDA (anterior)","cm","0.5"],["jump1Cm","SALT 1 (anterior)","cm","0.5"],["jump2Cm","SALT 2 (anterior)","cm","0.5"],["weightRowKg","REM (anterior)","kg","0.5"],["weightFacePullKg","FACE PULL (anterior)","kg","0.5"],["repsRow","REPS REM (anteriors)","","1"],["repsFacePull","REPS FACE PULL (anteriors)","","1"]];
     return fields.concat(prior.filter(([key])=>!fields.some(f=>f.key===key) && (detail.sets||[]).some(set=>set[key]!==""&&set[key]!=null)).map(([key,label,unit,step,max])=>({key,label,unit,step,max})));
   }
 
@@ -1202,7 +1193,6 @@
     E.editorSessionTitle.textContent = getDay(session.dayId).title;
     E.editDate.value = dateKey(session.finishedAt);
     E.editDuration.value = Math.round((session.durationSec || 0) / 60);
-    E.editRpe.value = Number(session.avgRpe || 0).toFixed(1);
     E.editSets.value = Number(session.completedSets || 0);
     renderSessionPhysicalEditor();
     E.sessionEditor.hidden = false;
@@ -1254,7 +1244,8 @@
     var rpes=allSets.map(function(set){return numberOrNull(set.rpe);}).filter(function(v){return v!=null&&v>0;});
 
     session.completedSets = allSets.length ? completed : Math.max(0, Math.min(200, Math.round(Number(E.editSets.value) || 0)));
-    session.avgRpe = rpes.length ? rpes.reduce(function(a,b){return a+b;},0)/rpes.length : Math.max(0, Math.min(10, Number(E.editRpe.value) || 0));
+    // Preserve old effort values in stored sessions; never request new ones.
+    if (rpes.length) session.avgRpe=rpes.reduce(function(a,b){return a+b;},0)/rpes.length;
 
     var hasPhysicalData=allSets.some(function(set){
       return set.done || ["weight","repsDone","rpe","heightCm","distanceCm","distanceM","distanceKm","timeMin","seconds"].some(function(key){return set[key]!==""&&set[key]!=null;});
@@ -1492,8 +1483,7 @@
     var knee = read(KEY.knee, []);
     E.metricSessions.textContent = String(history.length);
     E.metricMinutes.textContent = String(Math.round(history.reduce(function (a, x) { return a + (x.durationSec || 0); }, 0) / 60));
-    var rpes = history.map(function (x) { return Number(x.avgRpe || 0); }).filter(function (x) { return x > 0; });
-    E.metricRpe.textContent = rpes.length ? (rpes.reduce(function (a, b) { return a + b; }, 0) / rpes.length).toFixed(1) : "0.0";
+    E.metricSets.textContent = String(history.reduce((sum,x)=>sum+(Number(x.completedSets)||0),0));
     E.metricPain.textContent = String(knee.length ? knee[0].pain : 0) + "/10";
     renderPerformanceStats(history);
     renderWeekly(history);

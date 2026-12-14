@@ -51,8 +51,8 @@ test('every active exercise has an explicit, unique and dimensionally valid fiel
   assert.deepEqual(fields('Clapping Push Up'),['repsDone']);
   assert.deepEqual(fields('Jump Rope'),['seconds']);
   assert.deepEqual(fields('Frontissa a una cama amb suport'),['repsDone']);
-  assert.deepEqual(fields('Hamstring Slide'),['repsDone','rpe']);
-  assert.deepEqual(fields('Close Grip Pull Up'),['repsDone','weight','assistanceKg','rpe']);
+  assert.deepEqual(fields('Hamstring Slide'),['repsDone']);
+  assert.deepEqual(fields('Close Grip Pull Up'),['repsDone','weight','assistanceKg']);
   assert.ok(!fields('Heavy Farmer Carry').includes('repsDone'));
   assert.ok(fields('Lateral jump with rotation to 2 legs landing.').includes('distanceCm'));
   assert.ok(!fields('Lateral jump with rotation to 2 legs landing.').includes('heightCm'));
@@ -105,14 +105,28 @@ test('all weekly routines and legacy library exercises have audited fields',()=>
  for(const [e,f] of rows){assert.ok(f?.length,e.name);assert.equal(new Set(f.map(x=>x.key)).size,f.length,e.name);assert.ok(f.every(x=>x.key&&x.label&&x.step),e.name);}
  const field=name=>rows.find(([e])=>e.name===name)[1];
  const keys=name=>field(name).map(f=>f.key);
- assert.deepEqual(keys('Wall Sit'),['seconds','rpe']);
+ assert.deepEqual(keys('Wall Sit'),['seconds']);
  assert.deepEqual(keys('Copenhagen Plank'),['seconds']);
  assert.deepEqual(keys('Pogos'),['repsDone']);
- assert.deepEqual(keys('Run / Walk'),['timeMin','distanceKm','rpe']);
- assert.deepEqual(keys('Close Grip Pull Up'),['repsDone','weight','assistanceKg','rpe']);
+ assert.deepEqual(keys('Run / Walk'),['timeMin','distanceKm']);
+ assert.deepEqual(keys('Close Grip Pull Up'),['repsDone','weight','assistanceKg']);
  assert.match(field('Weighted Dips')[0].label,/LLAST/);
  assert.match(field('Heavy Farmer Carry')[0].label,/PER MÀ/);
- assert.deepEqual(keys('Cable Row → Face Pull'),['weightRowKg','repsRow','weightFacePullKg','repsFacePull','rpe']);
+ assert.deepEqual(keys('Cable Row → Face Pull'),['weightRowKg','repsRow','weightFacePullKg','repsFacePull']);
  assert.ok(!keys('Treadmill V6 Intervals').includes('watts'));
  assert.ok(!keys('Bike V6 Intervals · 1 min fort / 1 min controlat · final moderat').includes('paceSec'));
+});
+
+test('RPE is absent from all exercise fields and screens; historical values survive editing',()=>{
+ const c=vm.createContext({});vm.runInContext(['data.js','legacy-data.js','v6.js'].map(f=>fs.readFileSync(root+'/'+f,'utf8')).join('\n'),c);
+ const rows=JSON.parse(vm.runInContext('JSON.stringify([...ROUTINE_CATALOG,...LEGACY_DAYS,...MESO_DEC.days,...MONTH3.days].flatMap(d=>d.exercises).map(e=>[e.name,V6.fields(e)]))',c));
+ for(const [name,fields] of rows){assert.ok(fields?.length,name);assert.ok(!fields.some(f=>f.key==='rpe'),name);}
+ const past={id:'rpe-history',dayId:'day1',finishedAt:Date.now(),completedSets:1,avgRpe:7,details:[{name:'Back Squat',reps:'8',sets:[{weight:'60',repsDone:'8',rpe:'7',done:true}]}]};
+ const dom=boot({'oat5.history':[past]}),w=dom.window,d=w.document;
+ try{
+ assert.equal(d.getElementById('metric-sets').textContent,'1');assert.equal(d.querySelector('#edit-rpe'),null);
+ d.querySelector('[data-edit-session="rpe-history"]').click();assert.equal(d.querySelector('#edit-session-details [data-key="rpe"]'),null);
+ d.getElementById('save-session-edit').click();const saved=JSON.parse(w.localStorage.getItem('oat5.history'))[0];assert.equal(saved.details[0].sets[0].rpe,'7');assert.equal(saved.avgRpe,7);
+ d.querySelector('[data-screen="plan"]').click();d.getElementById('start-session').click();d.getElementById('skip-readiness').click();assert.equal(d.querySelector('#workout-content [data-key="rpe"]'),null);
+ }finally{dom.window.close();}
 });
