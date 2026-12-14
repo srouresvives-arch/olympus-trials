@@ -5,6 +5,7 @@ const V6 = (() => {
   // Field lists reviewed against the prescription and equipment, not inferred from the exercise category.
   const metrics = {"reps":["repsDone","REPS",""],"breaths":["repsDone","RESPIRACIONS",""],"contacts":["repsDone","CONTACTES",""],"pairs":["repsDone","PARELLES DE SALTS",""],"pulls":["repsDone","TIRADES",""],"load":["weight","CÀRREGA (kg)","kg","0.5"],"db":["weight","KG PER MANUELLA","kg","0.5"],"cable":["weight","KG SI POLITJA","kg","0.5"],"assist":["assistanceKg","ASSISTÈNCIA MÀQUINA (kg)","kg","0.5"],"time":["seconds","TEMPS (s)","s","0.5"],"timeMin":["timeMin","TEMPS (min)","min","0.5"],"distanceKm":["distanceKm","DISTÀNCIA (km)","km","0.01"],"route":["distanceM","DISTÀNCIA (m)","m","0.5"],"routeSide":["distanceM","METRES / COSTAT","m","0.5"],"height":["heightCm","ALÇADA SALT (cm, si mesures)","cm","0.5"],"box":["boxHeightCm","ALÇADA CAIXA (cm)","cm","0.5"],"distance":["distanceCm","DISTÀNCIA SALT (cm, si mesures)","cm","0.5"],"drop":["dropHeightCm","ALÇADA CAIGUDA (cm)","cm","0.5"],"jump1":["jump1Cm","SALT 1 (cm, si mesures)","cm","0.5"],"jump2":["jump2Cm","SALT 2 (cm, si mesures)","cm","0.5"],"quality":["quality","QUALITAT /5","","1",5],"watts":["watts","POTÈNCIA (W)","W"],"rpm":["cadence","CADÈNCIA (rpm)","rpm"],"weightRow":["weightRowKg","REM (kg)","kg","0.5"],"weightFace":["weightFacePullKg","FACE PULL (kg)","kg","0.5"],"repsRow":["repsRow","REPS REM",""],"repsFace":["repsFacePull","REPS FACE PULL",""]};
   Object.assign(metrics,{ballast:["weight","LLAST AFEGIT (kg, opcional)","kg","0.5"],optionalLoad:["weight","CÀRREGA OPCIONAL (kg)","kg","0.5"],complexLoad:["weight","KG BARRA TOTAL / KG PER MANUELLA","kg","0.5"],complexReps:["repsDone","SEQÜÈNCIES COMPLETES",""],deadliftReps:["repsDone","REPS DEADLIFT",""],bandLoad:["weight","KG SI POLITJA (no banda)","kg","0.5"]});
+  metrics.steps=["repsDone","PASSOS",""]; 
   const audited = {
   "banded ankle mobility": "reps side",
   "hip internal rotation top 3": "reps side",
@@ -209,7 +210,44 @@ const V6 = (() => {
   "broad jump": "reps distance quality",
   "adductor side plank": "time side",
   "reverse nordic band assisted": "reps",
-  "box push up": "reps"
+  "box push up": "reps",
+  "90-90 to lunge": "reps side",
+  "band rotation stretch": "reps side",
+  "iso split squat w/ barbell (yielding)": "load time side",
+  "medicine ball forearm plank": "time",
+  "paused front squat": "load reps",
+  "db seated box jump": "db reps box quality",
+  "hurdle hops": "contacts quality",
+  "dead bug banded": "reps side",
+  "db walking lunge": "db reps side",
+  "hamstring curl with fitball": "reps",
+  "leg extension ul": "load reps side",
+  "band assisted pull up": "reps",
+  "single arm medball slam": "load reps side",
+  "band reverse fly": "reps",
+  "posterior pelvic tilt half keeling": "reps side",
+  "sl glute bridge en pared 1p": "reps side",
+  "db single leg deadlift contralateral": "db reps side",
+  "cable facepull": "load reps",
+  "bulgarian split squat with rotation": "optionalLoad reps side",
+  "first step acceleration banded 3 point stance": "reps side quality",
+  "db bulgarian split squat": "db reps side",
+  "side plank clamshell with band row": "reps side",
+  "kb halo": "load reps side",
+  "banded nordic curl": "reps",
+  "superman cuadrupedia cruzado": "reps side",
+  "renegade row": "db reps side",
+  "double pigeon stretch": "time side",
+  "plate reactive jumps": "contacts quality",
+  "db russian twist": "db reps side",
+  "monster walk con miniband": "steps side",
+  "db lateral step up": "db reps side",
+  "lunge jumps": "reps side quality",
+  "medicine ball rotational row split satance": "load reps side",
+  "band resisted broad jump": "reps distance quality",
+  "copenhagen plank high knee": "time side",
+  "bicep curl to shoulder press": "db complexReps",
+  "bench dip": "reps"
 };
   function auditedFields(ex) {
     const codes = audited[String(ex.name||'').trim().toLowerCase()];
@@ -220,7 +258,7 @@ const V6 = (() => {
       const [k,base,unit,step,max]=metrics[key];
       const perLimb= /\/\s*cama/i.test(ex.reps||'') || /single.leg|step.up|step.down|split squat|leg extension|staggered rdl|curtsy lunge|frontissa a una cama/i.test(ex.name||'') ? ' / CAMA' : ' / COSTAT';
       let label=base;
-      if(k==='repsDone')label+=direction?' / DIRECCIÓ I CAMA':foot?' / PEU':side?perLimb:'';
+      if(k==='repsDone')label+=direction?' / DIRECCIÓ I CAMA':foot?' / PEU':/\/\s*direcció/i.test(ex.reps||'')?' / DIRECCIÓ':side?perLimb:'';
       if(k==='seconds' && (side || foot || /\/\s*(cama|costat|peu)/i.test(ex.reps||'')))label+=foot?' / PEU':perLimb;
       if(k==='seconds' && ex.name==='Plate Ground-to-Overhead → Overhead Hold')label='TEMPS SOSTINGUT FINAL (s)';
       if(k==='weight' && /farmer carry|front-rack carry/i.test(ex.name||'') && key==='db')label='KG PER MÀ';
