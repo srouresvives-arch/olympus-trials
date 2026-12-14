@@ -148,7 +148,68 @@ const V6 = (() => {
   "trap-bar deadlift": "load reps",
   "dips": "reps ballast assist",
   "pull-ups": "reps ballast assist",
-  "airbike / bike intervals": "timeMin distanceKm"
+  "airbike / bike intervals": "timeMin distanceKm",
+  "cocodrile breathing prone": "breaths",
+  "side lying breathing (2 sides)": "breaths side",
+  "child's pose + 360 breathing": "breaths",
+  "dorsiflexion ankle mobility": "reps side",
+  "90-90": "reps side",
+  "rotaciones oh con ktb": "load reps side",
+  "glute med wall activation": "time side",
+  "split squat iso hold db": "db time side",
+  "forearm plank": "time",
+  "fitball wall db squat": "db reps",
+  "box jump": "reps box quality",
+  "drop jump": "reps drop height quality",
+  "front foot elevated split squat": "optionalLoad reps side",
+  "hamstring plank": "time",
+  "isometric leg extensión fb": "time",
+  "single arm cable pull down": "load reps side",
+  "medicine ball slam": "load reps",
+  "band pull apart": "reps",
+  "flat feet combo 3 - foot core": "time foot",
+  "halux valgus - foot core": "time foot",
+  "y-balance exercise": "reps direction",
+  "low pogo jump bipodal": "contacts",
+  "switch pogo hops extensive": "contacts",
+  "spider man step": "reps side",
+  "trx low back stretch": "time",
+  "calf foam roll": "time side",
+  "quad foam roll": "time side",
+  "t spine foam roll": "time",
+  "lat pulldown machine": "load reps",
+  "medicine ball rainbow slam": "load reps side",
+  "medicine ball v up": "load reps",
+  "cable seated row": "load reps",
+  "kb push up to renegade row": "load complexReps",
+  "lunge with twist stretch": "reps side",
+  "posterior pelvic tilt": "reps",
+  "bodyweight single leg deadlift": "reps side",
+  "weighted step up": "load reps side",
+  "sl hip thrust": "reps side",
+  "reverse lunge": "optionalLoad reps side",
+  "side plank clamshell": "reps side",
+  "single leg balance - move weight side to side": "optionalLoad reps side",
+  "single leg calf raise": "reps side",
+  "ring row": "reps",
+  "weighted push up": "load reps",
+  "laying chest med ball pass": "load reps",
+  "plancha abdominal en fitball": "time",
+  "half kneeling db shoulder press": "db reps side",
+  "med ball overhead press throw (countermovement)": "load reps",
+  "bear crawl band pull through": "reps side",
+  "w raise": "optionalLoad reps",
+  "pigeon stretch": "time side",
+  "ladder coordination drills (escaleta)": "time",
+  "press pallof": "cable reps side",
+  "ice skater": "reps side",
+  "db lateral lunge": "db reps side",
+  "repeated lateral jumps": "contacts",
+  "medicine ball rotational row": "load reps side",
+  "broad jump": "reps distance quality",
+  "adductor side plank": "time side",
+  "reverse nordic band assisted": "reps",
+  "box push up": "reps"
 };
   function auditedFields(ex) {
     const codes = audited[String(ex.name||'').trim().toLowerCase()];
@@ -160,7 +221,7 @@ const V6 = (() => {
       const perLimb= /\/\s*cama/i.test(ex.reps||'') || /single.leg|step.up|step.down|split squat|leg extension|staggered rdl|curtsy lunge|frontissa a una cama/i.test(ex.name||'') ? ' / CAMA' : ' / COSTAT';
       let label=base;
       if(k==='repsDone')label+=direction?' / DIRECCIÓ I CAMA':foot?' / PEU':side?perLimb:'';
-      if(k==='seconds' && (side || /\/\s*(cama|costat)/i.test(ex.reps||'')))label+=perLimb;
+      if(k==='seconds' && (side || foot || /\/\s*(cama|costat|peu)/i.test(ex.reps||'')))label+=foot?' / PEU':perLimb;
       if(k==='seconds' && ex.name==='Plate Ground-to-Overhead → Overhead Hold')label='TEMPS SOSTINGUT FINAL (s)';
       if(k==='weight' && /farmer carry|front-rack carry/i.test(ex.name||'') && key==='db')label='KG PER MÀ';
       if(k==='weight' && /suitcase carry/i.test(ex.name||''))label='KG A LA MÀ';
