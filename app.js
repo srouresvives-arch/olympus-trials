@@ -293,6 +293,7 @@
 
   function openReadiness() {
     if (active) { show("workout"); return; }
+    if(E.start.disabled&&!pendingScheduled)return;
     E.readinessCard.hidden = false;
     E.readinessCard.scrollIntoView({behavior:"smooth",block:"start"});
   }
@@ -572,8 +573,8 @@
 
   var selectedId = read(KEY.selected, "routine-3-forge");
   if(!ROUTINE_CATALOG.some(d=>d.id===selectedId))selectedId='routine-3-forge';
-  var routineLevel=(ROUTINE_CATALOG.find(d=>d.id===selectedId)||{difficulty:3}).difficulty;
-  var showArchived=Boolean(ROUTINE_CATALOG.find(d=>d.id===selectedId&&d.archive));
+  var selectedWeek=(WEEKLY_PLANS.find(w=>w.days.some(d=>d.routineId===selectedId))||WEEKLY_PLANS[1]).id;
+  function selectWeek(id,routineId,preview=false){const w=WEEKLY_PLANS.find(p=>p.id===id);if(!w)return;selectedWeek=id;pendingScheduled=null;basePlanOpen=preview;E.readinessCard.hidden=true;selectedId=routineId&&w.days.some(d=>d.routineId===routineId)?routineId:(w.days.find(d=>d.routineId)||{}).routineId||'';if(selectedId)write(KEY.selected,selectedId);renderPlan();}
   var pendingScheduled = null;
   var active = read(KEY.active, null);
   var elapsedTick = null;
@@ -596,18 +597,21 @@
 
   function renderPlan() {
 
-    const choices=ROUTINE_CATALOG.filter(d=>d.difficulty===routineLevel&&(showArchived||!d.archive));
-    $('routine-levels').innerHTML=ROUTINE_LEVELS.map(l=>'<button class="secondary '+(routineLevel===l.n?'selected-level':'')+'" data-level="'+l.n+'" aria-pressed="'+(routineLevel===l.n)+'">'+l.n+'/5 · '+esc(l.name)+'</button>').join('');
-    $('routine-levels').querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{routineLevel=Number(b.dataset.level);pendingScheduled=null;basePlanOpen=false;const next=ROUTINE_CATALOG.find(d=>d.difficulty===routineLevel&&!d.archive);selectedId=next?next.id:'';if(next)write(KEY.selected,selectedId);renderPlan();});
-    $('routine-archive-toggle').checked=showArchived;
-    E.dayGrid.innerHTML=choices.length?choices.map(d=>'<button class="day-card '+(d.id===selectedId?'selected':'')+'" data-day="'+esc(d.id)+'" data-tone="'+esc(d.tone)+'"><span class="num">'+esc(d.num+(d.archive?' · ARXIU':''))+'</span><h3>'+esc(d.title)+'</h3><p>'+esc(d.subtitle)+'</p></button>').join(''):'<p class="empty">Nivell 5 reservat per a progressions futures.</p>';
-    E.dayGrid.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{pendingScheduled=null;selectedId=b.dataset.day;write(KEY.selected,selectedId);basePlanOpen=false;renderPlan();});
-    E.start.disabled=!pendingScheduled&&!choices.some(d=>d.id===selectedId);E.viewSelected.disabled=E.start.disabled;
+
+    const week=WEEKLY_PLANS.find(w=>w.id===selectedWeek)||WEEKLY_PLANS[1];
+    const choices=week.days.map(s=>({slot:s,day:ROUTINE_CATALOG.find(d=>d.id===s.routineId)}));
+    $('routine-levels').innerHTML=WEEKLY_PLANS.filter(w=>!w.archive).map(w=>'<button class="secondary week-choice '+(week.id===w.id?'selected-level':'')+'" data-week="'+esc(w.id)+'" '+(w.id.startsWith('week-level-')?'data-level="'+w.level+'" ':'')+'aria-pressed="'+(week.id===w.id)+'">'+esc((w.level?w.level+'/5 · ':'')+w.title)+(w.placeholder?' · PENDENT':'')+'</button>').join('');
+    $('routine-levels').querySelectorAll('[data-week]').forEach(b=>b.onclick=()=>selectWeek(b.dataset.week));
+    $('weekly-summary-note').textContent=week.description;
+    $('week-archive-select').value=week.archive?week.id:'';
+    E.dayGrid.innerHTML=choices.map(({slot,day},i)=>day?'<button class="day-card '+(day.id===selectedId?'selected':'')+'" data-day="'+esc(day.id)+'" data-tone="'+esc(day.tone)+'"><span class="num">0'+(i+1)+' · '+esc(slot.label)+'</span><h3>'+esc(day.title)+'</h3><p>'+esc(day.subtitle)+'</p>'+(slot.note?'<p class="week-day-note">'+esc(slot.note)+'</p>':'')+'</button>':'<div class="day-card pending-day"><span class="num">0'+(i+1)+' · '+esc(slot.label)+'</span><h3>Pendent</h3><p>Esperant rutina original</p></div>').join('');
+    E.dayGrid.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>selectWeek(week.id,b.dataset.day));
+    E.start.disabled=!pendingScheduled&&!choices.some(x=>x.day&&x.day.id===selectedId);E.viewSelected.disabled=E.start.disabled;
 
     var d = pendingScheduled ? pendingScheduled.plan : getDay(selectedId);
-    E.selectedNum.textContent = E.start.disabled?"CAP RUTINA":d.num;
+    E.selectedNum.textContent = E.start.disabled?"CAP RUTINA":(pendingScheduled?"PLANIFICAT":week.title+" · "+(choices.find(x=>x.day&&x.day.id===selectedId)?.slot.label||d.num));
     E.selectedTitle.textContent = E.start.disabled?"Escull una rutina":d.title;
-    E.selectedSubtitle.textContent = E.start.disabled?"Selecciona un nivell amb rutines.":d.subtitle;
+    E.selectedSubtitle.textContent = E.start.disabled?"Aquest pla encara no té rutines disponibles.":d.subtitle;
     E.viewSelected.textContent = basePlanOpen ? "TANCAR PLA" : "VEURE PLA";
     renderBasePlanDetail();
     renderHomeIntelligence();
@@ -630,6 +634,7 @@
 
   function newSession(readiness) {
     if (active) { show("workout"); return; }
+    if(E.start.disabled&&!pendingScheduled)return;
     var d = pendingScheduled ? pendingScheduled.plan : getDay(selectedId);
     if (readiness) {
       var readinessItems=read(KEY.readiness,[]); readinessItems.unshift(readiness); write(KEY.readiness,readinessItems.slice(0,100));
@@ -1075,7 +1080,7 @@
     var scheduled=read(KEY.scheduled,[]).filter(s=>s.date===selectedCalendarDate);
     var plannedHTML=scheduled.map(s=>{var done=history.some(h=>h.scheduledId===s.id);return '<article class="calendar-session-card"><h3>'+esc(s.plan.title)+'</h3><p>SETMANA '+s.week+' · '+esc(s.plan.subtitle)+' · '+(done?'COMPLETAT':'PLANIFICAT')+'</p><details><summary>Veure entrenament</summary>'+s.plan.exercises.map(e=>'<p>'+esc(e.name)+' · '+esc(e.sets+' × '+e.reps)+'</p>').join('')+'</details>'+(done?'':'<button class="primary" data-start-scheduled="'+esc(s.id)+'">INICIAR ENTRENO</button>')+'</article>';}).join('');
     if(plannedHTML)E.calSessions.innerHTML=plannedHTML+(sessions.length?E.calSessions.innerHTML:'');
-    E.calSessions.querySelectorAll('[data-start-scheduled]').forEach(btn=>btn.onclick=()=>{var item=scheduled.find(s=>s.id===btn.dataset.startScheduled);if(!item)return;if(active){show('workout');return;}pendingScheduled=item;selectedId=item.plan.id;renderPlan();show('plan');openReadiness();});
+    E.calSessions.querySelectorAll('[data-start-scheduled]').forEach(btn=>btn.onclick=()=>{var item=scheduled.find(s=>s.id===btn.dataset.startScheduled);if(!item)return;if(active){show('workout');return;}pendingScheduled=item;selectedId=item.plan.id;const week=WEEKLY_PLANS.find(w=>w.days.some(d=>d.routineId===selectedId));if(week)selectedWeek=week.id;renderPlan();show('plan');openReadiness();});
     Array.from(E.calSessions.querySelectorAll("[data-view-session]")).forEach(function (btn) {
       btn.addEventListener("click", function () {
         var id=btn.getAttribute("data-view-session");
@@ -1588,9 +1593,12 @@
 
   E.newPlan.addEventListener("click", function () { openPlanEditor(null); });
 
-  $('routine-archive-toggle').addEventListener('change',function(){showArchived=this.checked;const chosen=ROUTINE_CATALOG.find(d=>d.id===selectedId);if(!showArchived&&chosen&&chosen.archive){const next=ROUTINE_CATALOG.find(d=>d.difficulty===routineLevel&&!d.archive);selectedId=next?next.id:'';}renderPlan();});
-  $('routine-catalog-list').innerHTML=ROUTINE_LEVELS.map(l=>{const items=ROUTINE_CATALOG.filter(d=>d.difficulty===l.n);return '<section class="today-card"><h3>'+l.n+'/5 · '+esc(l.name)+'</h3>'+(items.length?items.map(d=>'<details><summary>'+esc(d.title+(d.archive?' · ARXIU':''))+'</summary><p>'+esc(d.subtitle)+'</p>'+[...new Set(d.exercises.map(e=>e.block))].map(b=>'<p><b>'+esc(b)+'</b></p>'+d.exercises.filter(e=>e.block===b).map(e=>'<p>'+esc(e.name+' · '+e.sets+' × '+e.reps)+'</p>').join('')).join('')+'<button class="primary" data-pick-routine="'+esc(d.id)+'">SELECCIONAR RUTINA</button></details>').join(''):'<p>Reservat.</p>')+'</section>';}).join('');
-  $('routine-catalog-list').querySelectorAll('[data-pick-routine]').forEach(b=>b.onclick=()=>{const d=ROUTINE_CATALOG.find(x=>x.id===b.dataset.pickRoutine);if(!d)return;selectedId=d.id;routineLevel=d.difficulty;showArchived=Boolean(d.archive);pendingScheduled=null;basePlanOpen=true;write(KEY.selected,selectedId);renderPlan();show('plan');});
+
+  $('week-archive-select').innerHTML='<option value="">Arxiu de setmanes anteriors</option>'+WEEKLY_PLANS.filter(w=>w.archive).map(w=>'<option value="'+esc(w.id)+'">'+esc(w.title)+'</option>').join('');
+  $('week-archive-select').addEventListener('change',function(){if(this.value)selectWeek(this.value);});
+  $('routine-catalog-list').innerHTML=WEEKLY_PLANS.map(w=>'<section class="today-card weekly-plan-card"><h3>'+esc((w.level?w.level+'/5 · ':'')+w.title)+'</h3><p>'+esc(w.description)+'</p><details><summary>Veure setmana · '+w.days.length+' sessions</summary>'+w.days.map(slot=>{const d=ROUTINE_CATALOG.find(x=>x.id===slot.routineId);return '<article class="weekly-plan-day"><h4>'+esc(slot.label+' · '+(d?d.title:'Pendent'))+'</h4>'+(d?'<p>'+esc(d.subtitle)+'</p>'+(slot.note?'<p>'+esc(slot.note)+'</p>':'')+'<details><summary>Veure exercicis</summary>'+[...new Set(d.exercises.map(e=>e.block))].map(b=>'<p><b>'+esc(b)+'</b></p>'+d.exercises.filter(e=>e.block===b).map(e=>'<p>'+esc(e.name+' · '+e.sets+' × '+e.reps)+'</p>').join('')).join('')+'</details><button class="secondary" data-pick-routine="'+esc(d.id)+'" data-pick-week="'+esc(w.id)+'">SELECCIONAR SESSIÓ</button>':'<p>Encara no introduïda.</p>')+'</article>';}).join('')+'</details><button class="primary" data-open-week="'+esc(w.id)+'">OBRIR SETMANA</button></section>').join('');
+  $('routine-catalog-list').querySelectorAll('[data-pick-routine]').forEach(b=>b.onclick=()=>{selectWeek(b.dataset.pickWeek,b.dataset.pickRoutine,true);show('plan');});
+  $('routine-catalog-list').querySelectorAll('[data-open-week]').forEach(b=>b.onclick=()=>{selectWeek(b.dataset.openWeek);show('plan');});
   E.planEditorClose.addEventListener("click", closePlanEditor);
   E.savePlan.addEventListener("click", savePlan);
   E.deletePlan.addEventListener("click", deletePlan);

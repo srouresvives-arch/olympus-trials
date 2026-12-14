@@ -11,7 +11,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <title>Olympus Athlete · Trials</title>
   <link rel="stylesheet" href="styles.css?v=8" />
-<style>.routine-levels{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.routine-levels button{flex:1 1 115px;padding:10px 6px;font-size:12px}.routine-levels .selected-level{background:#2454ff;color:white;border-color:#2454ff}.routine-archive-label{display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0 14px}.next-in-round{outline:2px solid #2454ff;outline-offset:2px}#routine-catalog-list details{padding:10px 0;border-top:1px solid #8883}#routine-catalog-list summary{font-weight:700;cursor:pointer}</style></head>
+<style>.routine-levels{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.routine-levels button{flex:1 1 115px;padding:10px 6px;font-size:12px}.routine-levels .selected-level{background:#2454ff;color:white;border-color:#2454ff}.routine-archive-label{display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0 14px}.next-in-round{outline:2px solid #2454ff;outline-offset:2px}#routine-catalog-list details{padding:10px 0;border-top:1px solid #8883}#routine-catalog-list summary{font-weight:700;cursor:pointer} .routine-levels .week-choice{flex:1 1 100%;text-align:left;padding:12px 14px;font-size:14px}.routine-archive-label select{min-width:0;max-width:100%;flex:1}.pending-day{opacity:.65;cursor:default}.week-day-note{font-weight:650}.weekly-plan-day{padding:10px 0;border-bottom:1px solid #8883}.weekly-plan-card>.primary{margin-top:12px}.weekly-plan-day>.secondary{margin-top:8px}</style></head>
 <body>
   <main class="app">
     <section id="screen-plan" class="screen active">
@@ -25,7 +25,7 @@
       <section class="hero">
         <small>HYBRID ATHLETE</small>
         <h1>Força. Elasticitat. Motor. Control.</h1>
-        <p>Tria la rutina pel nivell i l’objectiu. Dilluns–dijous flexibles; divendres bàsquet.</p>
+        <p>Escull una setmana completa segons el nivell i segueix les seves sessions. Divendres, el bàsquet substitueix FLOW.</p>
       </section>
 
       <section class="athlete-card">
@@ -47,7 +47,7 @@
         </div>
       </section>
 
-      <div class="section-head"><h2>Tria el nivell</h2><span>Rutines per nom</span></div><div id="routine-levels" class="routine-levels"></div><label class="routine-archive-label"><input type="checkbox" id="routine-archive-toggle"> Mostra també rutines anteriors</label>
+      <div class="section-head"><h2>Tria la setmana</h2><span>Plans complets</span></div><div id="routine-levels" class="routine-levels"></div><label class="routine-archive-label">Altres plans <select id="week-archive-select" aria-label="Arxiu de plans setmanals"></select></label><p id="weekly-summary-note" class="screen-intro"></p>
       <div id="day-grid" class="days"></div>
 
       <section class="today-card">
@@ -151,7 +151,7 @@
         <button id="new-plan" class="add-btn">+ PLA</button>
       </div>
       <p class="screen-intro">Guarda plans físics, rutines, notes o blocs d'entrenament i consulta'ls sense iniciar cap sessió.</p>
-      <section class="today-card"><h3>Setmana orientativa</h3><p>DL FORGE · DT ENGINE · DC AXIS · DJ PRIME · DV BÀSQUET. Tria el nivell segons recuperació; no cal fer quatre dies a nivell 4. No es creen cites al calendari.</p><p>Fes els tres exercicis per ronda, sense fallada tècnica. En contrast respecta les pauses. Si apareix inflor, dolor creixent o inestabilitat, redueix càrrega i consulta el fisio.</p></section><div id="routine-catalog-list"></div><h3>Plans personals guardats</h3>
+      <section class="today-card"><h3>Biblioteca de setmanes</h3><p>Escull FOUNDATION, BUILD, PERFORMANCE o ATHLETE ORIGINAL. Els plans del fisio queden reservats per copiar-los quan els tinguis. No es creen cites al calendari.</p><p>Fes els tres exercicis per ronda sense fallada tècnica. El treball de salts requereix qualitat i recuperació. Divendres, FLOW només substitueix el bàsquet si no entrenes. Si apareix inflor, dolor creixent o inestabilitat, redueix càrrega i consulta el fisio.</p></section><div id="routine-catalog-list"></div><h3>Plans personals guardats</h3>
       <div id="custom-plan-list" class="custom-plan-list"></div>
 
       <section id="plan-editor" class="editor-card" hidden>
@@ -320,9 +320,9 @@
   </nav>
 
   <script src="legacy-data.js?v=6"></script>
-  <script src="data.js?v=10"></script>
+  <script src="data.js?v=11"></script>
   <script src="v6.js?v=8"></script>
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>
 

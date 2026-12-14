@@ -82,7 +82,19 @@ test('the live Month 3 fields match the review, and prior values can still be ed
 
 test('routine catalogue filters by difficulty and starts without calendar scheduling',()=>{
  const c=vm.createContext({});vm.runInContext(fs.readFileSync(root+'/data.js','utf8'),c);const all=vm.runInContext('ROUTINE_CATALOG',c);
- assert.equal(all.filter(d=>!d.archive).length,13);assert.equal(new Set(all.map(d=>d.id)).size,all.length);
+ assert.equal(all.filter(d=>!d.archive).length,16);assert.equal(new Set(all.map(d=>d.id)).size,all.length);
  const dom=boot({'oat5.selected':'routine-3-forge','oat5.scheduled':[]}),w=dom.window,d=w.document;
- assert.equal(d.querySelectorAll('[data-day]').length,4);d.querySelector('[data-level="4"]').click();d.querySelector('[data-day="routine-4-axis"]').click();d.getElementById('start-session').click();d.getElementById('skip-readiness').click();const active=JSON.parse(w.localStorage.getItem('oat5.active'));assert.equal(active.planSnapshot.id,'routine-4-axis');assert.equal(active.planSnapshot.exercises.filter(e=>e.block.includes('SUPERSET')||e.block.includes('CONTRAST')).length,15);assert.equal(JSON.parse(w.localStorage.getItem('oat5.scheduled')).length,0);assert.ok(d.querySelector('.next-in-round'));dom.window.close();
+ assert.equal(d.querySelectorAll('[data-day]').length,5);d.querySelector('[data-level="4"]').click();d.querySelector('[data-day="routine-4-axis"]').click();d.getElementById('start-session').click();d.getElementById('skip-readiness').click();const active=JSON.parse(w.localStorage.getItem('oat5.active'));assert.equal(active.planSnapshot.id,'routine-4-axis');assert.equal(active.planSnapshot.exercises.filter(e=>e.block.includes('SUPERSET')||e.block.includes('CONTRAST')).length,15);assert.equal(JSON.parse(w.localStorage.getItem('oat5.scheduled')).length,0);assert.ok(d.querySelector('.next-in-round'));dom.window.close();
+});
+
+test('weekly templates have five sessions per level, original athlete week and three empty physio plans',()=>{
+ const c=vm.createContext({});vm.runInContext(fs.readFileSync(root+'/data.js','utf8'),c);
+ const w=vm.runInContext('WEEKLY_PLANS',c),all=vm.runInContext('ROUTINE_CATALOG',c);
+ for(const level of [2,3,4]){const p=w.find(p=>p.id==='week-level-'+level);assert.equal(p.days.length,5);assert.equal(p.level,level);assert.ok(p.days.every(s=>all.some(d=>d.id===s.routineId&&d.difficulty===level)));assert.match(p.days[4].note,/Bàsquet/);}
+ assert.deepEqual(Array.from(w.find(p=>p.id==='week-athlete').days,s=>s.routineId),['day1','day2','day3','day4']);
+ assert.equal(w.filter(p=>p.placeholder).length,3);assert.ok(w.filter(p=>p.placeholder).every(p=>p.days.length===5&&p.days.every(s=>s.routineId===null)));
+ const dom=boot({'oat5.selected':'routine-3-forge','oat5.scheduled':[]}),doc=dom.window.document;
+ doc.querySelector('[data-week="week-physio-1"]').click();assert.equal(doc.querySelectorAll('.pending-day').length,5);assert.equal(doc.getElementById('start-session').disabled,true);
+ doc.querySelector('[data-week="week-athlete"]').click();assert.equal(doc.querySelectorAll('[data-day]').length,4);
+ doc.querySelector('[data-week="week-level-2"]').click();assert.equal(doc.querySelectorAll('[data-day]').length,5);doc.querySelector('[data-day="routine-2-flow"]').click();assert.match(doc.getElementById('selected-title').textContent,/FLOW/);doc.getElementById('start-session').click();doc.getElementById('skip-readiness').click();assert.equal(JSON.parse(dom.window.localStorage.getItem('oat5.active')).planSnapshot.id,'routine-2-flow');assert.deepEqual(JSON.parse(dom.window.localStorage.getItem('oat5.scheduled')),[]);dom.window.close();
 });
