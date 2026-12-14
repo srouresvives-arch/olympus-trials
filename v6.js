@@ -5,7 +5,7 @@ const V6 = (() => {
   // Field lists reviewed against the prescription and equipment, not inferred from the exercise category.
   const metrics = {"reps":["repsDone","REPS",""],"breaths":["repsDone","RESPIRACIONS",""],"contacts":["repsDone","CONTACTES",""],"pairs":["repsDone","PARELLES DE SALTS",""],"pulls":["repsDone","TIRADES",""],"load":["weight","CÀRREGA (kg)","kg","0.5"],"db":["weight","KG PER MANUELLA","kg","0.5"],"cable":["weight","KG SI POLITJA","kg","0.5"],"assist":["assistanceKg","ASSISTÈNCIA MÀQUINA (kg)","kg","0.5"],"time":["seconds","TEMPS (s)","s","0.5"],"timeMin":["timeMin","TEMPS (min)","min","0.5"],"distanceKm":["distanceKm","DISTÀNCIA (km)","km","0.01"],"route":["distanceM","DISTÀNCIA (m)","m","0.5"],"routeSide":["distanceM","METRES / COSTAT","m","0.5"],"height":["heightCm","ALÇADA SALT (cm, si mesures)","cm","0.5"],"box":["boxHeightCm","ALÇADA CAIXA (cm)","cm","0.5"],"distance":["distanceCm","DISTÀNCIA SALT (cm, si mesures)","cm","0.5"],"drop":["dropHeightCm","ALÇADA CAIGUDA (cm)","cm","0.5"],"jump1":["jump1Cm","SALT 1 (cm, si mesures)","cm","0.5"],"jump2":["jump2Cm","SALT 2 (cm, si mesures)","cm","0.5"],"quality":["quality","QUALITAT /5","","1",5],"watts":["watts","POTÈNCIA (W)","W"],"rpm":["cadence","CADÈNCIA (rpm)","rpm"],"weightRow":["weightRowKg","REM (kg)","kg","0.5"],"weightFace":["weightFacePullKg","FACE PULL (kg)","kg","0.5"],"repsRow":["repsRow","REPS REM",""],"repsFace":["repsFacePull","REPS FACE PULL",""]};
   Object.assign(metrics,{ballast:["weight","LLAST AFEGIT (kg, opcional)","kg","0.5"],optionalLoad:["weight","CÀRREGA OPCIONAL (kg)","kg","0.5"],complexLoad:["weight","KG BARRA TOTAL / KG PER MANUELLA","kg","0.5"],complexReps:["repsDone","SEQÜÈNCIES COMPLETES",""],deadliftReps:["repsDone","REPS DEADLIFT",""],bandLoad:["weight","KG SI POLITJA (no banda)","kg","0.5"]});
-  metrics.steps=["repsDone","PASSOS",""]; 
+  metrics.landmine=["weight","DISCOS AFEGITS (kg)","kg","0.5"]; metrics.steps=["repsDone","PASSOS",""]; 
   const audited = {
   "banded ankle mobility": "reps side",
   "hip internal rotation top 3": "reps side",
@@ -247,10 +247,26 @@ const V6 = (() => {
   "band resisted broad jump": "reps distance quality",
   "copenhagen plank high knee": "time side",
   "bicep curl to shoulder press": "db complexReps",
-  "bench dip": "reps"
+  "bench dip": "reps",
+  "landmine rdl to row": "landmine complexReps",
+  "gorilla rows": "db reps side",
+  "landmine split stance chop": "landmine reps side",
+  "landmine trunk rotations": "landmine reps side",
+  "landmine reverse lunge to press": "landmine complexReps side",
+  "landmine alternating clean & press": "landmine complexReps side",
+  "landmine thrusters": "landmine complexReps",
+  "decline db sit-up → shoulder press": "db complexReps",
+  "landmine overhead sit-up": "landmine reps",
+  "kb swing to goblet squat": "load complexReps",
+  "kb lunge switch (step-back)": "load reps side",
+  "plank kb pull through": "load reps side",
+  "explosive push-up (incline)": "reps quality",
+  "rower steady": "timeMin distanceKm watts",
+  "airbike steady": "timeMin distanceKm watts rpm",
+  "bear plank walks": "steps side"
 };
   function auditedFields(ex) {
-    const codes = audited[String(ex.name||'').trim().toLowerCase()];
+    const codes = ex.metricCode || audited[String(ex.name||'').trim().toLowerCase()];
     if (!codes || typeof codes!=='string') return null;
     const tokens=codes.split(' ');
     const side=tokens.includes('side'), foot=tokens.includes('foot'), direction=tokens.includes('direction');

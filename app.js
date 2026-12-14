@@ -562,8 +562,8 @@
 
 
 
-  var selectedId = read(KEY.selected, "routine-3-forge");
-  if(!ROUTINE_CATALOG.some(d=>d.id===selectedId))selectedId='routine-3-forge';
+  var selectedId = read(KEY.selected, "athletic-titan-1");
+  if(!ROUTINE_CATALOG.some(d=>d.id===selectedId))selectedId='athletic-titan-1';
   var selectedWeek=(WEEKLY_PLANS.find(w=>w.days.some(d=>d.routineId===selectedId))||WEEKLY_PLANS[1]).id;
   function selectWeek(id,routineId,preview=false){const w=WEEKLY_PLANS.find(p=>p.id===id);if(!w)return;selectedWeek=id;pendingScheduled=null;basePlanOpen=preview;E.readinessCard.hidden=true;selectedId=routineId&&w.days.some(d=>d.routineId===routineId)?routineId:(w.days.find(d=>d.routineId)||{}).routineId||'';if(selectedId)write(KEY.selected,selectedId);renderPlan();}
   var pendingScheduled = null;
@@ -617,8 +617,8 @@
       var items = day.exercises.filter(function (ex) { return ex.block === block; });
       if (!items.length) return "";
       return '<div class="plan-block"><div class="plan-block-title">' + block + '</div>' +
-        '<p>'+(day.source==='olympus-new'?'Fes els tres exercicis de cada ronda, respecta les pauses i repeteix.':day.source==='physio-month2'&&items.some(e=>e.roundsPending)?'Rondes provisionals: A1–A3 i rondes originals no visibles.':/^physio-month[12]$/.test(day.source)?'Rondes originals. Dosi i descans del fisio pendents de confirmar.':day.source==='month3'?'Completa les rondes en ordre; dosis orientatives.':day.mesocycle?'Segueix les rondes i el ritme del bloc.':'30 MIN · '+(block==='MOTOR'?'Intervals sense aturar la màquina':'NO REST BETWEEN EXERCISES en circuits; descans només al final de ronda. Plyo: qualitat i reset.'))+'</p>' + items.map(function (ex) {
-          return '<div class="plan-exercise"><span>' + esc((ex.code||'')+' '+ex.name) + '</span><span>' + esc(ex.intervals ? "30 min · " + ex.sets + " intervals" : ex.sets + " × " + ex.reps) + '</span></div>';
+        '<p>'+((day.source==='olympus-new'||day.source==='athletic-new')?'Fes els tres exercicis de cada ronda, respecta les pauses i repeteix.':day.source==='physio-month2'&&items.some(e=>e.roundsPending)?'Rondes provisionals: A1–A3 i rondes originals no visibles.':/^physio-month[12]$/.test(day.source)?'Rondes originals. Dosi i descans del fisio pendents de confirmar.':day.source==='month3'?'Completa les rondes en ordre; dosis orientatives.':day.mesocycle?'Segueix les rondes i el ritme del bloc.':'30 MIN · '+(block==='MOTOR'?'Intervals sense aturar la màquina':'NO REST BETWEEN EXERCISES en circuits; descans només al final de ronda. Plyo: qualitat i reset.'))+'</p>' + items.map(function (ex) {
+          return '<div class="plan-exercise"><span>' + esc((ex.code||'')+' '+ex.name) + '</span><span>' + esc(ex.intervals ? "30 min · " + ex.sets + " intervals" : ex.sets + " × " + ex.reps) + '</span></div>'+(ex.loadAdvice?'<p class="cue">'+esc(ex.loadAdvice)+'</p>':'');
         }).join("") + '</div>';
     }).join("");
   }
@@ -843,7 +843,7 @@
             '<div class="set-list '+(x.ex.intervals?'interval-list':'')+'">' + rows + '</div><div class="summary-slot" data-summary-ex="'+x.exIndex+'">'+V6.summaryHTML(logs,x.ex)+'</div>' +
             (x.ex.name.indexOf('→')>=0 || x.ex.reaction ? '<p class="cue">Demo exacta pendent: segueix la seqüència descrita; no es mostra un vídeo d’un altre moviment.</p>' : '<a class="video-link" target="_blank" rel="noreferrer" href="https://www.youtube.com/results?search_query='+q+'">CERCA DEMO TÈCNICA ↗</a>')+'</article>';
         }).join("");
-      return body ? '<section class="block"><div class="block-title">' + esc(block) + '</div>' + ((/^physio-month[12]$/.test(day.source)||day.source==='olympus-new'&&/SUPERSET|CONTRAST/.test(block))?'<p class="cue">Fes una sèrie de cada exercici en ordre, després repeteix la ronda. Respecta les pauses.</p>':'') + body + '</section>' : "";
+      return body ? '<section class="block"><div class="block-title">' + esc(block) + '</div>' + ((/^physio-month[12]$/.test(day.source)||(day.source==='olympus-new'||day.source==='athletic-new')&&/SUPERSET|CONTRAST/.test(block))?'<p class="cue">Fes una sèrie de cada exercici en ordre, després repeteix la ronda. Respecta les pauses.</p>':'') + body + '</section>' : "";
     }).join("");
 
     Array.from(E.workoutContent.querySelectorAll(".tempo-btn")).forEach(function(btn){
@@ -876,7 +876,7 @@
 
     E.workoutContent.querySelectorAll('[data-replace]').forEach(btn=>btn.onclick=()=>openLibrary(Number(btn.dataset.replace)));
     bindReaction();
-    if(day.source==='olympus-new'||/^physio-month[12]$/.test(day.source)){for(const block of [...new Set(day.exercises.map(e=>e.block))]){const indices=day.exercises.map((e,i)=>e.block===block?i:-1).filter(i=>i>=0);const next=active.sets.filter(s=>!s.done&&indices.includes(s.exerciseIndex)).sort((a,b)=>a.setIndex-b.setIndex||a.exerciseIndex-b.exerciseIndex)[0];if(next){const el=E.workoutContent.querySelector('[data-ex="'+next.exerciseIndex+'"][data-set="'+next.setIndex+'"]');if(el){el.classList.add('next-in-round');el.querySelector('.set-index').textContent+=' · SEGÜENT';}break;}}}
+    if((day.source==='olympus-new'||day.source==='athletic-new')||/^physio-month[12]$/.test(day.source)){for(const block of [...new Set(day.exercises.map(e=>e.block))]){const indices=day.exercises.map((e,i)=>e.block===block?i:-1).filter(i=>i>=0);const next=active.sets.filter(s=>!s.done&&indices.includes(s.exerciseIndex)).sort((a,b)=>a.setIndex-b.setIndex||a.exerciseIndex-b.exerciseIndex)[0];if(next){const el=E.workoutContent.querySelector('[data-ex="'+next.exerciseIndex+'"][data-set="'+next.setIndex+'"]');if(el){el.classList.add('next-in-round');el.querySelector('.set-index').textContent+=' · SEGÜENT';}break;}}}
     var done = active.sets.filter(function (s) { return s.done; }).length;
     E.progress.style.width = Math.round(done / active.sets.length * 100) + "%";
     renderRest();
