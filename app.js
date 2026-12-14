@@ -607,16 +607,28 @@
     renderHomeIntelligence();
   }
 
+
+  const ORIGINAL_PREP={
+    day1:'2 rondes suaus: Ankle and Hip Mobility Flow (5/cama), Glute Bridge with feet on the wall (8), Scapular Push-Up (8). Abans dels salts practica 2–3 aterratges de baixa amplitud; fes aproximacions progressives abans de la força.',
+    day2:'2 rondes suaus: Banded Good Morning (8), Bird Dog (6/costat), Band Row (10). Abans dels salts, 2–3 recepcions laterals fàcils; practica la frontissa i els complexes amb càrrega lleugera.',
+    day3:'2 rondes suaus: Ankle and Hip Mobility Flow (5/cama), Single-leg Calf Raise (warm-up) (6/cama), Scapular Push-Up (8). Progressa amb pogos baixos i aterratges de poca amplitud abans de saltar; només impacte validat pel fisio.',
+    day4:'2 rondes suaus: Lateral Lunge with Reach (5/costat), Bodyweight Step-Up to Balance (5/cama), Banded Good Morning (8). Progressa de passos controlats a frenades submàximes si el fisio ho ha validat; aproximacions abans del pes mort i dels complexes.'
+  };
+  function preparationHTML(day){
+    if(day.source==='athletic-new')return '<p class="cue">Abans del primer exercici pesat de cada patró, fes 1–3 sèries d’aproximació progressives sense fatigar-te. Abans de salts o llançaments, 2–3 repeticions tècniques suaus. Descansa prou per conservar la velocitat; no persegueixis rècords durant l’activació.</p>';
+    return ORIGINAL_PREP[day.id]?'<div class="plan-block"><div class="plan-block-title">PREPARACIÓ PRÈVIA · suggerida</div><p class="cue">'+esc(ORIGINAL_PREP[day.id])+'</p></div>':'';
+  }
+
   function renderBasePlanDetail() {
     E.basePlanDetail.hidden = !basePlanOpen || E.viewSelected.disabled;
     if (!basePlanOpen || E.viewSelected.disabled) return;
     var day = pendingScheduled ? pendingScheduled.plan : getDay(selectedId);
     var blocks = day.mesocycle ? Array.from(new Set(day.exercises.map(ex=>ex.block))) : ["GENOLL + CAMA", "MOTOR", "COS SENCER"];
-    E.basePlanDetail.innerHTML = '<h3>' + esc(day.title) + '</h3>' + blocks.map(function (block) {
+    E.basePlanDetail.innerHTML = '<h3>' + esc(day.title) + '</h3>' + preparationHTML(day) + blocks.map(function (block) {
       var items = day.exercises.filter(function (ex) { return ex.block === block; });
       if (!items.length) return "";
       return '<div class="plan-block"><div class="plan-block-title">' + block + '</div>' +
-        '<p>'+((day.source==='olympus-new'||day.source==='athletic-new')?'Fes els tres exercicis de cada ronda, respecta les pauses i repeteix.':day.source==='physio-month2'&&items.some(e=>e.roundsPending)?'Rondes provisionals: A1–A3 i rondes originals no visibles.':/^physio-month[12]$/.test(day.source)?'Rondes originals. Dosi i descans del fisio pendents de confirmar.':day.source==='month3'?'Completa les rondes en ordre; dosis orientatives.':day.mesocycle?'Segueix les rondes i el ritme del bloc.':'30 MIN · '+(block==='MOTOR'?'Intervals sense aturar la màquina':'NO REST BETWEEN EXERCISES en circuits; descans només al final de ronda. Plyo: qualitat i reset.'))+'</p>' + items.map(function (ex) {
+        '<p>'+((day.source==='olympus-new'||day.source==='athletic-new')?(block==='CARDIO'?'Completa els 30 minuts de cardio.':block.includes('ACTIVATION')?'2 rondes suaus, sense fatiga.':'Fes els tres exercicis de cada ronda, respecta les pauses i repeteix.'):day.source==='physio-month2'&&items.some(e=>e.roundsPending)?'Rondes provisionals: A1–A3 i rondes originals no visibles.':/^physio-month[12]$/.test(day.source)?'Rondes originals. Dosi i descans del fisio pendents de confirmar.':day.source==='month3'?'Completa les rondes en ordre; dosis orientatives.':day.mesocycle?'Segueix les rondes i el ritme del bloc.':'30 MIN · '+(block==='MOTOR'?'Intervals sense aturar la màquina':'NO REST BETWEEN EXERCISES en circuits; descans només al final de ronda. Plyo: qualitat i reset.'))+'</p>' + items.map(function (ex) {
           return '<div class="plan-exercise"><span>' + esc((ex.code||'')+' '+ex.name) + '</span><span>' + esc(ex.intervals ? "30 min · " + ex.sets + " intervals" : ex.sets + " × " + ex.reps) + '</span></div>'+(ex.loadAdvice?'<p class="cue">'+esc(ex.loadAdvice)+'</p>':'');
         }).join("") + '</div>';
     }).join("");
@@ -831,7 +843,7 @@
     const recordIndex=workoutRecordIndex();
 
     var blocks = day.mesocycle ? Array.from(new Set(day.exercises.map(ex=>ex.block))) : ["GENOLL + CAMA", "MOTOR", "COS SENCER"];
-    E.workoutContent.innerHTML = blocks.map(function (block) {
+    E.workoutContent.innerHTML = preparationHTML(day) + blocks.map(function (block) {
       var body = day.exercises
         .map(function (ex, exIndex) { return { ex: ex, exIndex: exIndex }; })
         .filter(function (x) { return x.ex.block === block; })
@@ -858,7 +870,7 @@
             '<div class="set-list '+(x.ex.intervals?'interval-list':'')+'">' + rows + '</div><div class="summary-slot" data-summary-ex="'+x.exIndex+'">'+V6.summaryHTML(logs,x.ex)+'</div>' +
             (x.ex.name.indexOf('→')>=0 || x.ex.reaction ? '<p class="cue">Demo exacta pendent: segueix la seqüència descrita; no es mostra un vídeo d’un altre moviment.</p>' : '<a class="video-link" target="_blank" rel="noreferrer" href="https://www.youtube.com/results?search_query='+q+'">CERCA DEMO TÈCNICA ↗</a>')+'</article>';
         }).join("");
-      return body ? '<section class="block"><div class="block-title">' + esc(block) + '</div>' + ((/^physio-month[12]$/.test(day.source)||(day.source==='olympus-new'||day.source==='athletic-new')&&/SUPERSET|CONTRAST/.test(block))?'<p class="cue">Fes una sèrie de cada exercici en ordre, després repeteix la ronda. Respecta les pauses.</p>':'') + body + '</section>' : "";
+      return body ? '<section class="block"><div class="block-title">' + esc(block) + '</div>' + ((/^physio-month[12]$/.test(day.source)||(day.source==='olympus-new'||day.source==='athletic-new')&&/SUPERSET|CONTRAST|ACTIVATION/.test(block))?'<p class="cue">'+(block.includes('ACTIVATION')?'2 rondes suaus: prepara el moviment, no acumulis fatiga.':'Fes una sèrie de cada exercici en ordre, després repeteix la ronda. Respecta les pauses.')+'</p>':'') + body + '</section>' : "";
     }).join("");
 
     Array.from(E.workoutContent.querySelectorAll(".tempo-btn")).forEach(function(btn){

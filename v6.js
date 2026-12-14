@@ -263,7 +263,26 @@ const V6 = (() => {
   "explosive push-up (incline)": "reps quality",
   "rower steady": "timeMin distanceKm watts",
   "airbike steady": "timeMin distanceKm watts rpm",
-  "bear plank walks": "steps side"
+  "bear plank walks": "steps side",
+  "bodyweight squat to calf raise": "reps",
+  "bird dog": "reps side",
+  "banded good morning": "reps",
+  "scapular pull-up": "reps",
+  "scapular push-up": "reps",
+  "band external rotation": "reps side",
+  "band chest press": "reps",
+  "lateral lunge with reach": "reps side",
+  "reverse lunge with thoracic rotation": "reps side",
+  "band row": "reps",
+  "bodyweight squat with overhead reach": "reps",
+  "kb halo (warm-up)": "load reps side",
+  "ankle and hip mobility flow": "complexReps side",
+  "bodyweight step-up to balance": "reps side",
+  "quadruped thoracic rotation": "reps side",
+  "band split stance chop": "reps side",
+  "single-leg calf raise (warm-up)": "reps side",
+  "prone y-t raise": "complexReps",
+  "glute bridge march": "reps side"
 };
   function auditedFields(ex) {
     const codes = ex.metricCode || audited[String(ex.name||'').trim().toLowerCase()];

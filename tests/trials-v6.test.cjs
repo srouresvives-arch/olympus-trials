@@ -193,3 +193,20 @@ test('workout records render historic pairs, update on completion and persist th
  a=JSON.parse(w.localStorage.getItem('oat5.active'));dom.window.close();dom=boot({'oat5.active':a,'oat5.history':history});w=dom.window;d=w.document;assert.match(slot(),/25 kg\/manuella · 8 reps/);
  d.querySelector('[data-ex="'+i+'"][data-set="0"] .set-done').click();assert.match(slot(),/22.5 kg\/manuella · 6 reps/);assert.doesNotMatch(slot(),/25 kg/);assert.deepEqual(JSON.parse(w.localStorage.getItem('oat5.history')),history);dom.window.close();
 });
+
+test('TITAN and SPARTAN have exact day-specific structure and activation doses',()=>{
+ const c=vm.createContext({});vm.runInContext(['data.js','v6.js'].map(f=>fs.readFileSync(root+'/'+f,'utf8')).join('\n'),c);
+ const weeks=JSON.parse(vm.runInContext('JSON.stringify(ATHLETIC_WEEKS)',c));
+ for(const w of weeks)for(let i=0;i<5;i++){
+  const d=w.days[i],blocks=[...new Set(d.exercises.map(e=>e.block))],long=i%2===0;
+  assert.equal(blocks.filter(b=>b.includes('ACTIVATION')).length,1);assert.match(blocks[0],/ACTIVATION/);assert.equal(blocks.filter(b=>/SUPERSET|CONTRAST/.test(b)).length,long?4:2);
+  for(const b of blocks.filter(b=>b!=='CARDIO')){const es=d.exercises.filter(e=>e.block===b);assert.equal(es.length,3);assert.ok(es.every(e=>e.sets===(b.includes('ACTIVATION')?2:3)));if(b.includes('ACTIVATION'))assert.ok(es.every(e=>e.loadAdvice.includes('sense fatiga')));}
+  const cardio=d.exercises.filter(e=>e.block==='CARDIO');assert.equal(cardio.length,long?0:1);if(!long){assert.equal(cardio[0].reps,'30 min');assert.equal(cardio[0].sets,1);}
+ }
+ const dom=boot({'oat5.selected':'athletic-titan-2'}),w=dom.window,d=w.document;
+ try{d.getElementById('start-session').click();d.getElementById('skip-readiness').click();assert.match(d.getElementById('workout-content').textContent,/Banded Good Morning/);assert.match(d.getElementById('workout-content').textContent,/30 min/);assert.equal(d.querySelectorAll('.block').length,4);const a=JSON.parse(w.localStorage.getItem('oat5.active'));assert.equal(a.sets.length,25);assert.ok(a.planSnapshot.exercises.every(e=>!e.metricCode.includes('rpe')));}finally{dom.window.close();}
+});
+test('original Athlete preparation is guidance only, no new recorded sets',()=>{
+ const dom=boot({'oat5.selected':'day1'}),w=dom.window,d=w.document;
+ try{d.getElementById('start-session').click();d.getElementById('skip-readiness').click();assert.match(d.getElementById('workout-content').textContent,/PREPARACIÓ PRÈVIA/);const a=JSON.parse(w.localStorage.getItem('oat5.active'));assert.ok(!a.planSnapshot.exercises.some(e=>e.block.includes('ACTIVATION')));}finally{dom.window.close();}
+});
