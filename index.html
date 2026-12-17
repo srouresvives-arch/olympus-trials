@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <title>Olympus Athlete · Trials</title>
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 <style>.routine-levels{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.routine-levels button{flex:1 1 115px;padding:10px 6px;font-size:12px}.routine-levels .selected-level{background:#2454ff;color:white;border-color:#2454ff}.routine-archive-label{display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0 14px}.next-in-round{outline:2px solid #2454ff;outline-offset:2px}#routine-catalog-list details{padding:10px 0;border-top:1px solid #8883}#routine-catalog-list summary{font-weight:700;cursor:pointer} .routine-levels .week-choice{flex:1 1 100%;text-align:left;padding:12px 14px;font-size:14px}.routine-archive-label select{min-width:0;max-width:100%;flex:1}.pending-day{opacity:.65;cursor:default}.week-day-note{font-weight:650}.weekly-plan-day{padding:10px 0;border-bottom:1px solid #8883}.weekly-plan-card>.primary{margin-top:12px}.weekly-plan-day>.secondary{margin-top:8px}</style></head>
 <body>
   <main class="app">
@@ -25,7 +25,7 @@
       <section class="hero">
         <small>HYBRID ATHLETE</small>
         <h1>Força. Elasticitat. Motor. Control.</h1>
-        <p>Escull una setmana completa segons l’estil i adapta les càrregues. Divendres, el bàsquet substitueix la sessió alternativa.</p>
+        <p>Escull una setmana completa segons l’estil i adapta les càrregues. A TITAN i SPARTAN, divendres només hi ha activació abans del bàsquet o cardio.</p>
       </section>
 
       <section class="athlete-card">
@@ -52,7 +52,7 @@
 
       <section class="today-card">
         <div id="selected-num" class="eyebrow"></div>
-        <h3 id="selected-title"></h3>
+        <div id="session-modes" hidden></div><h3 id="selected-title"></h3>
         <p id="selected-subtitle"></p>
         <div class="pill-row"><span class="pill">FORÇA + CONTROL</span><span class="pill">TRIA LLIURE</span></div>
         <div class="two-actions">
@@ -318,9 +318,9 @@
   </nav>
 
   <script src="legacy-data.js?v=7"></script>
-  <script src="data.js?v=17"></script>
+  <script src="data.js?v=18"></script>
   <script src="v6.js?v=15"></script>
-  <script src="app.js?v=23"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>
 

@@ -565,7 +565,7 @@
   var selectedId = read(KEY.selected, "athletic-titan-1");
   if(!WEEKLY_PLANS.some(w=>w.days.some(d=>d.routineId===selectedId))){selectedId='athletic-titan-1';write(KEY.selected,selectedId);}
   var selectedWeek=(WEEKLY_PLANS.find(w=>w.days.some(d=>d.routineId===selectedId))||WEEKLY_PLANS[0]).id;
-  function selectWeek(id,routineId,preview=false){const w=WEEKLY_PLANS.find(p=>p.id===id);if(!w)return;selectedWeek=id;pendingScheduled=null;basePlanOpen=preview;E.readinessCard.hidden=true;selectedId=routineId&&w.days.some(d=>d.routineId===routineId)?routineId:(w.days.find(d=>d.routineId)||{}).routineId||'';if(selectedId)write(KEY.selected,selectedId);renderPlan();}
+  function selectWeek(id,routineId,preview=false){const w=WEEKLY_PLANS.find(p=>p.id===id);if(!w)return;mode='FULL';selectedWeek=id;pendingScheduled=null;basePlanOpen=preview;E.readinessCard.hidden=true;selectedId=routineId&&w.days.some(d=>d.routineId===routineId)?routineId:(w.days.find(d=>d.routineId)||{}).routineId||'';if(selectedId)write(KEY.selected,selectedId);renderPlan();}
   var pendingScheduled = null;
   var active = read(KEY.active, null);
   var elapsedTick = null;
@@ -586,6 +586,48 @@
   var selectedStatExercise = uniqueExerciseNames()[0] || "";
   var selectedStatMetric = "";
 
+  const modes={
+    FULL:'Sessió completa',
+    LIGHT:'2 rondes de força, càrrega lleugera i cardio suau',
+    'LOW IMPACT':'Sense salts ni llançaments. Cardio en bici',
+    EXPRESS:'Primers blocs de força i 2 rondes. Mantens el cardio',
+    'PRE-GAME':'Només activació abans de pista o cardio'
+  };
+  let mode='FULL';
+  function sessionPlan(){
+    if(pendingScheduled)return pendingScheduled.plan;
+    const d=getDay(selectedId);
+    if(active || d.source!=='athletic-new'||d.num==='5')return d;
+    const plan=JSON.parse(JSON.stringify(d));
+    plan.mode=mode;
+    if(mode==='PRE-GAME'){
+      const friday=getDay(d.id.slice(0,-1)+'5');
+      plan.exercises=JSON.parse(JSON.stringify(friday.exercises));
+      plan.title=friday.title;
+    }
+    if(mode==='EXPRESS'){
+      const keep=plan.exercises.some(e=>e.block==='CARDIO')?'AB':'ABC';
+      plan.exercises=plan.exercises.filter(e=>e.block==='CARDIO'||keep.includes(e.code[0]));
+    }
+    plan.exercises=plan.exercises.map(e=>{
+      if(mode==='LOW IMPACT'&&['box','stepjump','bound','pogo','throw','slam','air','rower'].includes(e.key))return e.alternative;
+      if(['LIGHT','EXPRESS'].includes(mode))e.sets=Math.min(e.sets,2);
+      if(mode==='LIGHT'&&!e.block.includes('ACTIVATION')){
+        e.loadAdvice=e.block==='CARDIO'?'30 min a ritme fàcil.':'Redueix el pes i acaba amb marge. Prioritza el control.';
+        e.cue=e.steps[0]+' '+e.loadAdvice;
+      }
+      return e;
+    });
+    if(mode!=='FULL')plan.subtitle=mode+' · '+modes[mode];
+    return plan;
+  }
+  function showModes(day){
+    const panel=$('session-modes');
+    panel.hidden=!!active||!!pendingScheduled||day.source!=='athletic-new'||day.num==='5';
+    if(panel.hidden){panel.innerHTML='';return;}
+    panel.innerHTML=Object.keys(modes).map(m=>'<button class="secondary week-choice '+(mode===m?'selected-level':'')+'" data-mode="'+m+'" aria-pressed="'+(mode===m)+'">'+m+'</button>').join('');
+    panel.querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;renderPlan();});
+  }
   function renderPlan() {
 
 
@@ -598,7 +640,8 @@
     E.dayGrid.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>selectWeek(week.id,b.dataset.day));
     E.start.disabled=!pendingScheduled&&!choices.some(x=>x.day&&x.day.id===selectedId);E.viewSelected.disabled=E.start.disabled;
 
-    var d = pendingScheduled ? pendingScheduled.plan : getDay(selectedId);
+    var d = sessionPlan();
+    showModes(d);
     E.selectedNum.textContent = E.start.disabled?"CAP RUTINA":(pendingScheduled?"PLANIFICAT":week.title+" · "+(choices.find(x=>x.day&&x.day.id===selectedId)?.slot.label||d.num));
     E.selectedTitle.textContent = E.start.disabled?"Escull una rutina":d.title;
     E.selectedSubtitle.textContent = E.start.disabled?"Aquest pla encara no té rutines disponibles.":d.subtitle;
@@ -615,14 +658,15 @@
     day4:'2 rondes suaus: Lateral Lunge with Reach (5/costat), Bodyweight Step-Up to Balance (5/cama), Banded Good Morning (8). Progressa de passos controlats a frenades submàximes si el fisio ho ha validat; aproximacions abans del pes mort i dels complexes.'
   };
   function preparationHTML(day){
-    if(day.source==='athletic-new')return '<p class="cue">Abans del primer exercici pesat de cada patró, fes 1–3 sèries d’aproximació progressives sense fatigar-te. Abans de salts o llançaments, 2–3 repeticions tècniques suaus. Descansa prou per conservar la velocitat; no persegueixis rècords durant l’activació.</p>';
+    if(day.source==='athletic-new'&&day.exercises.length===3)return '<p class="cue">2 rondes suaus. Acaba aquí el registre de gimnàs i continua amb l’escalfament de pista o cardio. Mateixa dosi als dos costats.</p>';
+    if(day.source==='athletic-new')return '<p class="cue">'+esc(day.mode||'FULL')+' · '+esc(modes[day.mode]||'')+' · Comença pel costat que et limita i iguala pes i repeticions. Un sol registre. '+(['1','3'].includes(day.num)?'Fes 4 respiracions lentes abans de començar. ':'')+'Salts només si el fisio els ha autoritzat. Si cal, tria LOW IMPACT.</p>'+ '<p class="cue">Abans del primer exercici pesat de cada patró, fes 1–3 sèries d’aproximació progressives sense fatigar-te. Abans de salts o llançaments, 2–3 repeticions tècniques suaus. Descansa prou per conservar la velocitat; no persegueixis rècords durant l’activació.</p>';
     return ORIGINAL_PREP[day.id]?'<div class="plan-block"><div class="plan-block-title">PREPARACIÓ PRÈVIA · suggerida</div><p class="cue">'+esc(ORIGINAL_PREP[day.id])+'</p></div>':'';
   }
 
   function renderBasePlanDetail() {
     E.basePlanDetail.hidden = !basePlanOpen || E.viewSelected.disabled;
     if (!basePlanOpen || E.viewSelected.disabled) return;
-    var day = pendingScheduled ? pendingScheduled.plan : getDay(selectedId);
+    var day = sessionPlan();
     var blocks = day.mesocycle ? Array.from(new Set(day.exercises.map(ex=>ex.block))) : ["GENOLL + CAMA", "MOTOR", "COS SENCER"];
     E.basePlanDetail.innerHTML = '<h3>' + esc(day.title) + '</h3>' + preparationHTML(day) + blocks.map(function (block) {
       var items = day.exercises.filter(function (ex) { return ex.block === block; });
@@ -637,7 +681,7 @@
   function newSession(readiness) {
     if (active) { show("workout"); return; }
     if(E.start.disabled&&!pendingScheduled)return;
-    var d = pendingScheduled ? pendingScheduled.plan : getDay(selectedId);
+    var d = sessionPlan();
     if (readiness) {
       var readinessItems=read(KEY.readiness,[]); readinessItems.unshift(readiness); write(KEY.readiness,readinessItems.slice(0,100));
     }
@@ -739,6 +783,7 @@
     next.roundRest=original.roundRest;next.rest=original.rest;
     if(original.intervals){next.intervals=JSON.parse(JSON.stringify(original.intervals));next.sets=original.sets;next.reps=original.reps;}
     else if(!candidate.reaction && exerciseCategory(candidate)!=='Plyo i agilitat')next.sets=original.sets;
+    if(original.key)next.sets=original.sets;
     return next;
   }
   function replaceExercise(index,candidate) {
@@ -862,7 +907,8 @@
               '<button class="set-done">' + (s.done ? '✓' : 'FET') + '</button></div>';
           }).join("");
           var tempo=tempoFor(x.ex);
-          return '<article class="exercise"><h3>' + esc(x.ex.name) + '</h3>' + (!x.ex.optional?'<button class="replace-exercise" data-replace="'+x.exIndex+'">SUBSTITUIR EXERCICI</button>':'') +
+          return '<article class="exercise"><h3>' + esc(x.ex.name) + '</h3>' + (day.source==='athletic-new'&&x.ex.alternative?'<button class="replace-exercise" data-quick="'+x.exIndex+'">Canvia per '+esc(x.ex.alternative.name)+' · '+esc(x.ex.alternative.equipment)+' · '+esc(x.ex.alternative.reps)+'</button>':'') +
+            (!x.ex.optional&&!/^physio-month/.test(day.source)&&day.source!=='month3'&&!(day.source==='athletic-new'&&(day.mode==='LOW IMPACT'||day.exercises.length===3||x.ex.block==='CARDIO'))?'<button class="replace-exercise" data-replace="'+x.exIndex+'">SUBSTITUIR EXERCICI</button>':'') +
             '<div class="record-slot" data-record-ex="'+x.exIndex+'">'+workoutRecordsHTML(x.ex,recordIndex,day,fields)+'</div>' +
             '<div class="dose">' + esc(x.ex.intervals ? "30 min · " + x.ex.sets + " intervals" : x.ex.sets + " × " + x.ex.reps + (x.ex.rest ? " · descans " + x.ex.rest + "s" : "")) + '</div>' +
             '<p class="cue">' + esc(x.ex.cue) + '</p>' + exerciseGuide(x.ex) + (x.ex.reaction?reactionControls(x.exIndex):'') +
@@ -902,6 +948,12 @@
       });
     });
 
+    E.workoutContent.querySelectorAll('[data-quick]').forEach(btn=>btn.onclick=()=>{
+      const i=Number(btn.dataset.quick),ex=day.exercises[i];
+      const {alternative,...original}=ex;
+      replaceExercise(i,{...alternative,alternative:original});
+      E.workoutContent.querySelectorAll('article.exercise')[i]?.scrollIntoView({block:'center'});
+    });
     E.workoutContent.querySelectorAll('[data-replace]').forEach(btn=>btn.onclick=()=>openLibrary(Number(btn.dataset.replace)));
     bindReaction();
     if((day.source==='olympus-new'||day.source==='athletic-new')||/^physio-month[12]$/.test(day.source)){for(const block of [...new Set(day.exercises.map(e=>e.block))]){const indices=day.exercises.map((e,i)=>e.block===block?i:-1).filter(i=>i>=0);const next=active.sets.filter(s=>!s.done&&indices.includes(s.exerciseIndex)).sort((a,b)=>a.setIndex-b.setIndex||a.exerciseIndex-b.exerciseIndex)[0];if(next){const el=E.workoutContent.querySelector('[data-ex="'+next.exerciseIndex+'"][data-set="'+next.setIndex+'"]');if(el){el.classList.add('next-in-round');el.querySelector('.set-index').textContent+=' · SEGÜENT';}break;}}}
@@ -916,7 +968,7 @@
     var rpes = active.sets.map(function (s) { return Number(s.rpe); }).filter(function (n) { return Number.isFinite(n) && n > 0; });
     var history = read(KEY.history, []);
     var session = {
-      version:active.version||5, planTitle:getDay(active.dayId).title, scheduledId:active.scheduledId, id: active.id, dayId: active.dayId, startedAt: active.startedAt, finishedAt: Date.now(), readiness: active.readiness || null,
+      version:active.version||5, mode:active.planSnapshot?.mode, planTitle:getDay(active.dayId).title, scheduledId:active.scheduledId, id: active.id, dayId: active.dayId, startedAt: active.startedAt, finishedAt: Date.now(), readiness: active.readiness || null,
       durationSec: Math.max(0, Math.floor((Date.now() - active.startedAt) / 1000)),
       completedSets: active.sets.filter(function (s) { return s.done; }).length,
       avgRpe: rpes.length ? rpes.reduce(function (a, b) { return a + b; }, 0) / rpes.length : 0,
@@ -1565,6 +1617,7 @@
   Array.from(document.querySelectorAll(".nav [data-screen]")).forEach(function (btn) {
       btn.classList.toggle("active", btn.getAttribute("data-screen") === name);
     });
+    if (name === "plan") renderPlan();
     if (name === "workout") renderWorkout();
     if (name === "calendar") renderCalendar();
     if (name === "plans") renderCustomPlans();

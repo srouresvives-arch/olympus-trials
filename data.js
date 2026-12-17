@@ -2016,13 +2016,364 @@ const PHYSIO_MONTH2=(()=>{
 /* New reusable athletic weeks: proposed prescriptions, independent of historic templates. */
 const ATHLETIC_WEEKS=(()=>{
  const library={"ank":["Banded Ankle Mobility","8 / cama","reps side","Banda","mob","Genoll endavant, taló a terra."],"hip":["Hip internal rotation top 3","6 / costat","reps side","Terra","mob","Rang controlat sense compensar amb pelvis."],"breath":["Crocodile breathing","5 respiracions","breaths","Terra","mob","Expandeix costelles en totes direccions sense elevar espatlles."],"foot":["Foot tripod and toe control","8 / peu","reps foot","Terra","control","Mantén contacte taló, base del dit gros i petit."],"balance":["Single-leg balance reach","4 / direcció / cama","reps direction","Terra","control","Mantén el dit gros a terra i pelvis estable."],"calf":["Single-leg calf raise","12–15 / cama","reps side","Suport","burn","Puja i baixa amb control, rang complet tolerat."],"soleus":["Seated soleus raise","12–15","load reps","Màquina o pes","burn","Genoll flexionat, taló amb rang controlat."],"hinge":["Bodyweight Single leg Deadlift","6 / cama","reps side","Terra","control","Maluc enrere, columna neutra, suport si cal."],"wall":["Glute Med Wall Activation","20 s / costat","time side","Paret","control","Pressió lateral estable."],"pogo":["Low Pogo Jump Bipodal","8–10 contactes","contacts","Terra","jump","Rebot baix i ràpid; atura si el contacte es degrada."],"box":["Box Jump","3","reps box quality","Caixa estable","jump","Caixa baixa, aterratge silenciós, baixa caminant."],"bound":["Lateral Bound + Stick","3 / costat","reps side distance quality","Terra","jump","Salta lateralment i estabilitza abans de repetir."],"stepjump":["Step Up Jump","3 / cama","reps side height quality","Caixa estable","jump","Impuls controlat, aterratge estable."],"squat":["Back Squat","5–6","load reps","Barra","strength","Mantén tronc estable i genolls alineats."],"front":["Paused Front Squat","5–6","load reps","Barra","strength","Pausa breu al rang controlat."],"hipth":["Barbell Hip Thrust","8","load reps","Barra + banc","strength","Extensió de maluc sense arquejar esquena."],"split":["DB Bulgarian Split Squat","6–8 / cama","db reps side","DB + banc","strength","Control unilateral sense inclinar pelvis."],"step":["Barbell Step Ups","6 / cama","load reps side","Barra + caixa","strength","Puja sense impuls de la cama de darrere."],"rdl":["Staggered RDL 1DB contralateral","8 / cama","db reps side","DB","strength","Frontissa de maluc, pes proper al cos."],"lrdl":["Landmine RDL to Row","6–8","landmine complexReps","Landmine","complex","Fes frontissa amb esquena neutra, rem controlat i torna a redreçar-te."],"gorilla":["Gorilla Rows","8 / costat","db reps side","2 KB","complex","Frontissa estable i rem altern, evita girar tronc."],"halo":["KB Halo","6 / direcció","load reps side","KB","controlLoad","Mou el pes al voltant del cap sense arquejar l'esquena."],"chop":["Landmine Split Stance Chop","8 / costat","landmine reps side","Landmine","complex","Rotació controlada de maluc i tronc, pivot del peu quan calgui."],"lrot":["Landmine Trunk Rotations","8 / costat","landmine reps side","Landmine","complex","Arc curt controlat, acompanya amb peus i maluc."],"lpress":["Landmine Reverse Lunge to Press","6 / cama","landmine complexReps side","Landmine","complex","Zancada controlada, puja i press sense perdre alineació."],"lclean":["Landmine Alternating Clean & Press","5 / costat","landmine complexReps side","Landmine","power","Aprèn amb barra sense discos; press ràpid sense deixar anar la barra."],"lthr":["Landmine Thrusters","6–8","landmine complexReps","Landmine","complex","Squat i press continu; càrrega que permeti ritme fluid."],"sit":["Decline DB Sit-Up → Shoulder Press","8","db complexReps","Banc inclinat + DB","complex","Inclinació moderada, abdominal controlada i press estable al final."],"lsit":["Landmine Overhead Sit-Up","6–8","landmine reps","Landmine","controlLoad","Brazos estables, rang tolerat; no forcis zona lumbar."],"swing":["KB Swing to Goblet Squat","6–8","load complexReps","KB","complex","Domina swing i squat separats abans d'encadenar-los; recepció controlada."],"switch":["KB Lunge Switch (step-back)","6 / cama","load reps side","KB","complex","Alterna zancada enrere sense salt, passa la KB amb control."],"man":["Man Maker","5–6","db complexReps","DB","complex","Seqüència fluida de rem, flexió i incorporació/press, sense presses."],"ren":["DB Renegade Row → Push-Up","6 seqüències","db complexReps","DB estables","complex","Una flexió i un rem a cada costat; pelvis estable."],"bear":["Bear Crawl Band Pull Through","8 / costat","reps side","Banda","control","Genolls prop del terra, evita rotació de pelvis."],"drag":["Plank KB Pull Through","8 / costat","load reps side","KB","complex","Arrossega la KB sota el tronc mantenint pelvis quieta."],"clams":["Side Plank Clamshell with band row","8 / costat","reps side","Banda","control","Obre maluc i rema mantenint tronc alineat."],"bench":["DB Bench Press","6–8","db reps","DB + banc","strength","Baixa amb control i empenta ferma."],"push":["Weighted Push Up","6–8","load reps","Llast estable","strength","Tronc rígid, llast fix; sense càrrega si perds control."],"plypush":["Explosive Push-Up (incline)","4–5","reps quality","Suport estable","jumpUpper","Suport fix, mans tornen al mateix punt; sense buscar fallada."],"boxpush":["Box Push Up","12–15","reps","Caixa estable","burn","Tronc alineat, acaba amb tècnica."],"throw":["Laying Chest Med Ball Pass","5","load reps","Pilota medicinal","throw","Pilota lleugera, espai segur i recepció segura."],"slam":["Medicine Ball Rainbow Slam","5 / costat","load reps side","Pilota medicinal","throw","Intenció ràpida, rotació controlada i zona lliure."],"mbrow":["Medicine Ball Rotational Row","8 / costat","load reps side","Pilota medicinal","complex","Rotació i tracció coordinades, sense forçar rang."],"pull":["Close Grip Pull Up","5–8","reps ballast assist","Barra","strength","Autocàrrega o assistència suficient per mantenir control."],"row":["Cable Seated Row","8–10","load reps","Politja","strength","Rem sense impuls lumbar."],"press":["Half Kneeling DB Shoulder Press","8 / costat","db reps side","DB","strength","Pelvis i costelles estables."],"hammer":["Alternating DB Hammer Curl","12 / costat","db reps side","DB","burn","Sense balanceig."],"face":["Band Face Pull","15","reps","Banda","burn","Tensió moderada; no elevïs espatlles."],"pallof":["Pallof press","10 / costat","cable reps side","Banda/politja","controlLoad","Resisteix la rotació; banda lleugera o politja controlable."],"dead":["Dead bug","8 / costat","reps side","Terra","control","Mantén zona lumbar estable."],"ab":["Ab Wheel","6–8","reps","Roda","control","Rang curt si cal, sense extensió lumbar."],"ham":["Hamstring Slide","10","reps","Lliscadors","burn","Maluc estable, extensió controlada."],"leg":["Leg extension unilateral","10–12 / cama","load reps side","Màquina","burn","Rang tolerat i sense impuls."],"carry":["Heavy Farmer Carry","30 m","db route","DB","carry","Camina ferm sense inclinar tronc."],"sled":["Reverse Sled Drag","20 m","load route","Trineu","carry","Passos controlats; càrrega moderada."],"lat":["DB Lateral Lunge","8 / costat","db reps side","DB","strength","Maluc enrere, control lateral."],"coss":["Cossack Squat","6 / costat","reps side","Terra","mob","Rang còmode, controlat."],"ladder":["ladder coordination drills (escaleta)","20 s","time","Escala coordinació","control","Passos precisos; comença caminant."],"brake":["Acceleration → Hard Brake","3 × 5 m","reps route quality","Espai lliure","jump","Només amb permís del fisio; comença submàxim i frena progressivament."],"bike":["Bike steady","30 min","timeMin distanceKm watts rpm","Bici","cardio","30 min: ritme continu moderat, conversa possible."],"rower":["Rower steady","30 min","timeMin distanceKm watts","Rem","cardio","30 min a ritme moderat, frontissa de maluc controlada; si la zona lumbar està fatigada, fes bicicleta en comptes de rem."],"air":["AirBike steady","30 min","timeMin distanceKm watts rpm","AirBike","cardio","30 min: 5 min suaus + 8 rondes de 1 min viu i 2 min suaus + 1 min suau. Sense esprint màxim."],"walk":["Bear Plank Walks","6 passos / costat","steps side","Terra","control","Desplaça mans i peus en passos curts amb pelvis estable."],"mob":["Cat Cow","8","reps","Terra","mob","Mou columna lentament en rang còmode."],"squatcalf":["Bodyweight Squat to Calf Raise","8","reps","Terra","control","Baixa amb control, puja i eleva els talons. Mantén el trípode del peu durant el squat; sense salt."],"glute":["Glute Bridge with feet on the wall","8","reps","Paret","control","Peus ferms, activa glutis i isquiotibials sense arquejar l'esquena."],"bird":["Bird Dog","6 / costat","reps side","Terra","control","Braç i cama contraris, mantén la pelvis quieta i la columna neutra."],"good":["Banded Good Morning","8","reps","Banda suau","control","Genolls lleugerament flexionats, maluc enrere, tronc estable. Banda lleugera."],"scapPull":["Scapular Pull-Up","6–8","reps","Barra","control","Sense flexionar colzes, mou escàpules de manera controlada; usa suport als peus si cal."],"scapPush":["Scapular Push-Up","8–10","reps","Terra o suport elevat","control","Colzes estirats, separa i aproxima escàpules sense enfonsar la zona lumbar."],"extrot":["Band External Rotation","8 / costat","reps side","Banda suau","control","Colze a prop del cos, gira avantbraç sense moure el tronc."],"bandpress":["Band Chest Press","10","reps","Banda suau","control","Empenta controlada, costelles estables; usa una resistència fàcil."],"latreach":["Lateral Lunge with Reach","5 / costat","reps side","Terra","control","Pas lateral curt, maluc enrere, allarga braços endavant; sense càrrega."],"lungeRot":["Reverse Lunge with Thoracic Rotation","5 / costat","reps side","Terra","control","Zancada curta i controlada, gira el tòrax sense forçar el genoll."],"lightrow":["Band Row","10","reps","Banda suau","control","Tira amb colzes i escàpules, mantén pelvis i columna estables."],"squatReach":["Bodyweight Squat with Overhead Reach","6–8","reps","Terra","control","Squat còmode amb braços amunt; mobilitza turmell, maluc i espatlles sense compensar."],"haloPrep":["KB Halo (warm-up)","5 / direcció","load reps side","KB","controlLoad","KB molt lleugera, costelles baixes, arc lent al voltant del cap."],"ankleHip":["Ankle and Hip Mobility Flow","5 / cama","complexReps side","Terra","mob","Fes una dorsiflexió de turmell amb taló a terra i una rotació de maluc controlada per seqüència."],"stepPrep":["Bodyweight Step-Up to Balance","5 / cama","reps side","Caixa baixa estable","control","Puja amb control, acaba en equilibri sobre una cama, baixa lentament."],"tRotate":["Quadruped Thoracic Rotation","6 / costat","reps side","Terra","mob","En quadrupèdia, gira el tòrax amb pelvis quieta."],"bandchop":["Band Split Stance Chop","6 / costat","reps side","Banda suau","control","Rotació suau controlada amb peus estables i maluc lliure de girar."],"calfPrep":["Single-leg Calf Raise (warm-up)","6 / cama","reps side","Suport estable","control","Rang còmode, puja i baixa lentament sense fatiga."],"prone":["Prone Y-T Raise","6 seqüències","complexReps","Terra","control","Eleva braços en Y i després T sense arquejar l'esquena."],"bridgeMarch":["Glute Bridge March","6 / cama","reps side","Terra","control","Eleva maluc i alterna una cama sense deixar caure la pelvis."]};
- const defs=[["titan","TITAN",[["Força vertical + potència",[["ACTIVATION · Turmell, maluc i cadena posterior",2,"ankleHip glute squatcalf"],["CONTRAST · Força vertical",3,"squat box dead"],["SUPERSET · Cadena posterior",3,"hipth ham leg"],["CONTRAST · Empenta + core",3,"bench throw ab"],["SUPERSET · Full body i peu",3,"lthr carry calf"]]],["Tracció + core",[["ACTIVATION · Lumbars, frontissa i dorsals",2,"bird good scapPull"],["SUPERSET · Esquena",3,"pull gorilla face"],["SUPERSET · Frontissa i core integrat",3,"lrdl ren sit"],["CARDIO",1,"rower"]]],["Unilateral + potència",[["ACTIVATION · Turmell, maluc i control unilateral",2,"ankleHip hinge stepPrep"],["CONTRAST · Unilateral",3,"step stepjump balance"],["SUPERSET · Estabilitat i genoll",3,"split clams leg"],["SUPERSET · Full body",3,"lpress mbrow drag"],["SUPERSET · Peu + maluc",3,"soleus calf sled"]]],["Empenta + potència",[["ACTIVATION · Pectoral, serrat i manegot",2,"scapPush extrot bandpress"],["CONTRAST · Pit",3,"push plypush boxpush"],["SUPERSET · Espatlles i core",3,"press lsit bear"],["CARDIO",1,"air"]]],["Condicionament + control (alternativa al bàsquet)",[["ACTIVATION · Cos sencer i coordinació",2,"lungeRot haloPrep good"],["SUPERSET · Kettlebell",3,"switch swing halo"],["SUPERSET · Cos sencer",3,"man carry drag"],["SUPERSET · Rotació i estabilitat",3,"chop mbrow clams"],["SUPERSET · Tronc i peu",3,"pallof calf balance"]]]]],["spartan","SPARTAN",[["Força + rotació",[["ACTIVATION · Turmell, frontissa i tronc",2,"ankleHip good squatReach"],["CONTRAST · Força vertical",3,"front pogo dead"],["SUPERSET · Frontissa",3,"lrdl hipth ham"],["SUPERSET · Landmine",3,"lclean chop pallof"],["SUPERSET · Tracció i peu",3,"pull face calf"]]],["Kettlebells + esquena",[["ACTIVATION · Columna, lumbars i escàpules",2,"tRotate bird lightrow"],["SUPERSET · Tracció pesada",3,"row gorilla ren"],["SUPERSET · Kettlebell i core",3,"halo sit walk"],["CARDIO",1,"rower"]]],["Unilateral + lateral",[["ACTIVATION · Adductors, maluc i control del peu",2,"ankleHip latreach stepPrep"],["CONTRAST · Potència lateral",3,"lat bound balance"],["SUPERSET · Unilateral",3,"split rdl clams"],["SUPERSET · Full body",3,"lpress slam bear"],["SUPERSET · Peu + genoll",3,"soleus leg sled"]]],["Empenta + complexes",[["ACTIVATION · Espatlles, pectoral i tronc",2,"scapPush extrot bandpress"],["CONTRAST · Pit",3,"bench throw boxpush"],["SUPERSET · Espatlles, braços i core",3,"press lthr lsit"],["CARDIO",1,"air"]]],["Full body + coordinació (alternativa al bàsquet)",[["ACTIVATION · Rotació, cadena posterior i cintura escapular",2,"lungeRot good scapPush"],["SUPERSET · Rotació",3,"chop mbrow walk"],["SUPERSET · Força combinada",3,"switch gorilla carry"],["SUPERSET · Cos sencer i condicionament",3,"lthr sled drag"],["SUPERSET · Core + peu",3,"ab calf pallof"]]]]]];
+ Object.assign(library,{
+ "sand": [
+  "Sandbag Deadlift → Bear Hug March",
+  "4 cicles",
+  "load complexReps",
+  "Sac de sorra",
+  "complex",
+  "Sac elevat sobre suport estable. Maluc enrere, abraça el sac, aixeca’t i marca 4 passos curts al lloc. Deixa’l al suport amb control. Un cicle inclou els 4 passos."
+ ],
+ "crawl": [
+  "Bear Crawl → Shoulder Tap",
+  "3 cicles",
+  "complexReps",
+  "Terra",
+  "control",
+  "Fes 4 passos endavant, toca cada espatlla amb la mà contrària i torna 4 passos enrere. Pelvis estable i genolls baixos. Tot el recorregut és un cicle."
+ ],
+ "commando": [
+  "Push-up → DB Renegade Row",
+  "4 cicles",
+  "db complexReps",
+  "DB hexagonals",
+  "complex",
+  "Amb manuelles estables, fes una flexió i un rem per braç. Peus separats i maluc quiet. La seqüència sencera compta com un cicle."
+ ],
+ "suitcase": [
+  "KB Suitcase Carry → March",
+  "15 m / costat",
+  "load routeSide",
+  "KB",
+  "controlLoad",
+  "Camina 15 m amb el pes a un costat. Acaba amb 4 passos al lloc, sense inclinar el tronc. Repeteix amb l’altra mà."
+ ],
+ "stop": [
+  "Step → Stick",
+  "4 / cama",
+  "reps side",
+  "Terra",
+  "control",
+  "Fes un pas curt sense saltar, frena suaument i mantén la posició 2 s. Peu estable i genoll alineat. Torna caminant."
+ ],
+ "lower": [
+  "Low Step Down",
+  "5 / cama",
+  "reps side",
+  "Esglaó baix",
+  "control",
+  "Amb suport, baixa en 3 s fins a tocar suaument a terra amb el taló lliure. Torna amb ajuda si cal."
+ ],
+ "raise": [
+  "Calf Raise → Hold",
+  "8",
+  "reps",
+  "Terra",
+  "control",
+  "Amb suport, puja de puntetes i mantén 2 s. Baixa lentament."
+ ],
+ "shift": [
+  "Lateral Weight Shift",
+  "5 / costat",
+  "reps side",
+  "Terra",
+  "control",
+  "Desplaça el pes lateralment amb els dos peus a terra i torna al centre."
+ ],
+ "floorpress": [
+  "DB Floor Press",
+  "8",
+  "db reps",
+  "DB",
+  "strength",
+  "Estirat, baixa els braços fins a tocar suaument a terra i empeny."
+ ],
+ "dbhip": [
+  "DB Glute Bridge",
+  "10",
+  "db reps",
+  "DB",
+  "strength",
+  "Una manuella protegida sobre el maluc. Eleva la pelvis sense arquejar l’esquena."
+ ],
+ "wallpush": [
+  "Wall Push-up",
+  "8",
+  "reps",
+  "Paret",
+  "control",
+  "Mans a la paret, cos recte. Apropa el pit i empeny amb control."
+ ]
+});
+ const defs=[
+ [
+  "titan",
+  "TITAN",
+  [
+   [
+    "Força vertical + potència",
+    [
+     [
+      "ACTIVATION · Turmell, maluc i cadena posterior",
+      2,
+      "ankleHip glute squatcalf"
+     ],
+     [
+      "CONTRAST · Força vertical",
+      3,
+      "squat box dead"
+     ],
+     [
+      "SUPERSET · Cadena posterior",
+      3,
+      "hipth ham leg"
+     ],
+     [
+      "CONTRAST · Empenta + core",
+      3,
+      "bench throw ab"
+     ],
+     [
+      "SUPERSET · Sac, transport i peu",
+      3,
+      "sand carry calf"
+     ]
+    ]
+   ],
+   [
+    "Tracció + core",
+    [
+     [
+      "ACTIVATION · Peu, frontissa i dorsals",
+      2,
+      "foot good scapPull"
+     ],
+     [
+      "SUPERSET · Esquena",
+      3,
+      "pull gorilla face"
+     ],
+     [
+      "SUPERSET · Frontissa i core integrat",
+      3,
+      "lrdl crawl sit"
+     ],
+     [
+      "CARDIO",
+      1,
+      "rower"
+     ]
+    ]
+   ],
+   [
+    "Unilateral + potència",
+    [
+     [
+      "ACTIVATION · Turmell, maluc i control unilateral",
+      2,
+      "ankleHip hinge stepPrep"
+     ],
+     [
+      "CONTRAST · Unilateral",
+      3,
+      "step stepjump stop"
+     ],
+     [
+      "SUPERSET · Estabilitat i genoll",
+      3,
+      "split clams leg"
+     ],
+     [
+      "SUPERSET · Full body",
+      3,
+      "lpress mbrow drag"
+     ],
+     [
+      "SUPERSET · Peu + maluc",
+      3,
+      "soleus calf sled"
+     ]
+    ]
+   ],
+   [
+    "Empenta + potència",
+    [
+     [
+      "ACTIVATION · Peu, serrat i manegot",
+      2,
+      "foot scapPush extrot"
+     ],
+     [
+      "CONTRAST · Empenta i control",
+      3,
+      "push throw pallof"
+     ],
+     [
+      "SUPERSET · Espatlles i core",
+      3,
+      "press lsit bear"
+     ],
+     [
+      "CARDIO",
+      1,
+      "air"
+     ]
+    ]
+   ],
+   [
+    "Activació abans de pista o cardio",
+    [
+     [
+      "ACTIVATION · Peu, maluc i frenada",
+      2,
+      "foot ankleHip stop"
+     ]
+    ]
+   ]
+  ]
+ ],
+ [
+  "spartan",
+  "SPARTAN",
+  [
+   [
+    "Força + rotació",
+    [
+     [
+      "ACTIVATION · Turmell, frontissa i tronc",
+      2,
+      "ankleHip good squatReach"
+     ],
+     [
+      "CONTRAST · Força vertical",
+      3,
+      "front pogo dead"
+     ],
+     [
+      "SUPERSET · Frontissa",
+      3,
+      "lrdl hipth ham"
+     ],
+     [
+      "SUPERSET · Landmine",
+      3,
+      "lclean chop pallof"
+     ],
+     [
+      "SUPERSET · Tracció i peu",
+      3,
+      "pull face calf"
+     ]
+    ]
+   ],
+   [
+    "Kettlebells + esquena",
+    [
+     [
+      "ACTIVATION · Peu, tronc i escàpules",
+      2,
+      "foot bird lightrow"
+     ],
+     [
+      "SUPERSET · Tracció i transport",
+      3,
+      "row suitcase face"
+     ],
+     [
+      "SUPERSET · Kettlebell i core",
+      3,
+      "halo commando walk"
+     ],
+     [
+      "CARDIO",
+      1,
+      "rower"
+     ]
+    ]
+   ],
+   [
+    "Unilateral + lateral",
+    [
+     [
+      "ACTIVATION · Adductors, maluc i control del peu",
+      2,
+      "ankleHip latreach stepPrep"
+     ],
+     [
+      "CONTRAST · Potència lateral",
+      3,
+      "lat bound stop"
+     ],
+     [
+      "SUPERSET · Unilateral",
+      3,
+      "split rdl clams"
+     ],
+     [
+      "SUPERSET · Full body",
+      3,
+      "lpress slam bear"
+     ],
+     [
+      "SUPERSET · Peu + genoll",
+      3,
+      "soleus leg sled"
+     ]
+    ]
+   ],
+   [
+    "Empenta + complexes",
+    [
+     [
+      "ACTIVATION · Peu, serrat i manegot",
+      2,
+      "foot scapPush extrot"
+     ],
+     [
+      "CONTRAST · Empenta i control",
+      3,
+      "bench throw dead"
+     ],
+     [
+      "SUPERSET · Press i antirotació",
+      3,
+      "press drag lsit"
+     ],
+     [
+      "CARDIO",
+      1,
+      "air"
+     ]
+    ]
+   ],
+   [
+    "Activació abans de pista o cardio",
+    [
+     [
+      "ACTIVATION · Peu, maluc i frenada",
+      2,
+      "foot latreach stop"
+     ]
+    ]
+   ]
+  ]
+ ]
+];
  const advice={"mob":"Sense càrrega o banda suau; rang còmode.","control":"Autocàrrega o banda suau; prioritat al control, no a la fatiga.","controlLoad":"Pes lleuger: prova 2–5 kg si és una manuella/KB, o barra landmine sense discos; puja només si mantens control.","strength":"Càrrega que permeti les reps prescrites i encara 2 reps netes. Si coneixes el màxim tècnic, aproximadament 65–80%; no cal testar-lo.","complex":"Comença lleuger: DB 4–8 kg cadascuna, KB 6–10 kg o landmine sense discos segons material; puja quan tota la seqüència sigui fluida.","power":"Barra landmine sense discos inicialment; càrrega lleugera que permeti velocitat. Para abans de perdre potència.","jump":"Autocàrrega, baixa amplitud i només si el fisio ha validat l’impacte; substitueix per step-up o pas lateral controlat si no. Descansa fins recuperar qualitat.","jumpUpper":"Autocàrrega amb suport elevat; descansa fins recuperar velocitat. No saltis sobre suports inestables.","throw":"Pilota medicinal lleugera, orientativament 2–4 kg si la tècnica és segura; màxima intenció, no màxima càrrega.","burn":"Autocàrrega, banda o pes que permeti totes les reps amb tècnica; deixa 1–3 reps possibles.","carry":"Càrrega moderada que permeti acabar tota la distància sense perdre postura; prova lleuger i augmenta progressivament.","cardio":"Baixa resistència si necessites recuperar; no afegeixis aquesta sessió al bàsquet."};
- return defs.map(([slug,title,days])=>({slug,title,days:days.map(([focus,blocks],i)=>({id:'athletic-'+slug+'-'+(i+1),num:String(i+1),difficulty:null,title:focus,tone:slug==='titan'?'blue':'pink',source:'athletic-new',mesocycle:true,subtitle:title+' · '+(i%2===0?'1 activació + 4 blocs':'1 activació + 2 blocs + 30 min cardio')+(i===4?' · Alternativa al bàsquet':''),exercises:blocks.flatMap(([label,sets,keys],bi)=>keys.split(' ').map((key,j)=>{
+ const weeks=defs.map(([slug,title,days])=>({slug,title,days:days.map(([focus,blocks],i)=>({id:'athletic-'+slug+'-'+(i+1),num:String(i+1),difficulty:null,title:focus,tone:slug==='titan'?'blue':'pink',source:'athletic-new',mesocycle:true,subtitle:title+' · '+(i===4?'1 activació · després bàsquet o cardio':i%2===0?'1 activació + 4 blocs':'1 activació + 2 blocs + 30 min cardio'),exercises:blocks.flatMap(([label,sets,keys],bi)=>keys.split(' ').map((key,j)=>{
  const [name,reps,metric,equipment,intent,tech]=library[key];const block=label==='CARDIO'?'CARDIO':String.fromCharCode(65+bi)+' · '+label;const contrast=label.startsWith('CONTRAST'),power=['jump','jumpUpper','throw','power'].includes(intent); const last=j===keys.split(' ').length-1;const prep=/MOBILITY|ACTIVATION/.test(label); const pause=label==='CARDIO'?0:contrast||power?120:prep?(last?30:10):last?90:20;
  const loadAdvice=(prep?'Activació: autocàrrega o resistència molt lleugera, sense fatiga. '+(intent==='controlLoad'?'Utilitza la KB més lleugera que puguis controlar.':''):advice[intent])+(equipment.includes('Landmine')?' Registra només kg de discos afegits, no el pes total de la barra.':'');
- return {name,reps,sets,block,group:block,code:String.fromCharCode(65+bi)+(j+1),equipment,optional:false,rest:pause,roundRest:label==='CARDIO'?0:contrast?120:prep?30:90,format:contrast?'contrast · qualitat':prep?'triset d’activació':label==='CARDIO'?'cardio':'triset',intent,loadAdvice,metricCode:metric,cue:tech+' '+loadAdvice,setup:'Prepara material estable i espai suficient.',steps:[tech],tempo:power?'Moviment ràpid, descans complet; sense fallada.':'Execució controlada.',errors:'Atura si perds control, apareix dolor creixent, inflor o inestabilitat.',feel:'Treball muscular amb control.',progression:'Augmenta només una variable quan completes totes les rondes amb bona tècnica i recuperació; no augmentis càrrega i impacte simultàniament.'};
+ return {key,name,reps,sets,block,group:block,code:String.fromCharCode(65+bi)+(j+1),equipment,optional:false,rest:pause,roundRest:label==='CARDIO'?0:contrast?120:prep?30:90,format:contrast?'contrast · qualitat':prep?'triset d’activació':label==='CARDIO'?'cardio':'triset',intent,loadAdvice,metricCode:metric,cue:tech+' '+loadAdvice,setup:'Prepara material estable i espai suficient.',steps:[tech],tempo:power?'Moviment ràpid, descans complet; sense fallada.':'Execució controlada.',errors:'Atura si perds control, apareix dolor creixent, inflor o inestabilitat.',feel:'Treball muscular amb control.',progression:'Augmenta només una variable quan completes totes les rondes amb bona tècnica i recuperació; no augmentis càrrega i impacte simultàniament.'};
  }))}))}));
+ const swaps={box:'squatcalf',pogo:'raise',stepjump:'lower',bound:'shift',sand:'carry',carry:'suitcase',suitcase:'carry',crawl:'bird',commando:'ren',hipth:'dbhip',bench:'floorpress',push:'floorpress',throw:'wallpush',slam:'bandchop',air:'bike',rower:'bike',row:'gorilla',pull:'row',lpress:'stepPrep',lclean:'press',sled:'lower',split:'lower',squat:'squatReach',front:'squatReach',ab:'dead',lrdl:'good',bear:'bird',walk:'bird',drag:'pallof',step:'stepPrep',leg:'lower',ham:'glute',calf:'raise',soleus:'raise',stop:'balance',foot:'calfPrep',ankleHip:'ank',latreach:'hip',scapPush:'bandpress',extrot:'lightrow'};
+ for(const day of weeks.flatMap(w=>w.days))for(const e of day.exercises){
+   const key=swaps[e.key];if(!key)continue;
+   const [name,reps,metricCode,equipment,intent,tech]=library[key];
+   const loadAdvice=e.block.includes('ACTIVATION')?'Molt suau, sense fatiga.':advice[intent];
+   e.alternative={...e,key,name,reps,metricCode,equipment,intent,loadAdvice,steps:[tech],cue:tech+' '+loadAdvice,tempo:'Controla el moviment i mantén el ritme còmode.'};
+ }
+ return weeks;
 })();
 
 const ROUTINE_LEVELS=[{n:1,name:'Recovery'},{n:2,name:'Foundation'},{n:3,name:'Build'},{n:4,name:'Performance'},{n:5,name:'Peak'}];
@@ -2060,9 +2411,9 @@ const ROUTINE_CATALOG=(()=>{
 /* Weekly plans are reusable templates; no calendar records are generated. */
 const WEEKLY_PLANS=(()=>{
  const slots=['Dilluns','Dimarts','Dimecres','Dijous','Divendres'];
- const make=(id,title,level,ids,description,options={})=>({id,title,level,description,...options,days:ids.map((routineId,i)=>({label:slots[i]||'Sessió '+(i+1),routineId,...(i===4&&id.startsWith('week-athletic-')?{note:'Bàsquet si entrenes; Sessió només com a alternativa, no afegida.'}:{})}))});
+ const make=(id,title,level,ids,description,options={})=>({id,title,level,description,...options,days:ids.map((routineId,i)=>({label:slots[i]||'Sessió '+(i+1),routineId,...(i===4&&id.startsWith('week-athletic-')?{note:'Bàsquet o cardio lliure després de l’activació.'}:{})}))});
  return [
-  ...ATHLETIC_WEEKS.map(w=>make('week-athletic-'+w.slug,w.title,null,w.days.map(d=>d.id),'DL/DC/DV: activació + 4 blocs; DT/DJ: activació + 2 blocs + 30 min cardio. Divendres alternativa al bàsquet. Dosis suggerides, no prescripció del fisio.')),
+  ...ATHLETIC_WEEKS.map(w=>make('week-athletic-'+w.slug,w.title,null,w.days.map(d=>d.id),'DL/DC · activació + 4 blocs. DT/DJ · activació + 2 blocs + 30 min de cardio. DV · només activació. Dosis suggerides, no prescripció del fisio.')),
   make('week-athlete','ATHLETE ORIGINAL · Force / Complex / Spring / Brake',4,['day1','day2','day3','day4'],'4 sessions V6 originals de 90 min. Divendres bàsquet, sense sessió extra.'),
   make('week-physio-1','FISIO · Mes 1',2,PHYSIO_MONTH1.map(d=>d.id),'19–23 octubre 2026 · exercicis i rondes originals. Respiració DL/DC/DV, foot core DT/DJ. Dosis pendents de la pauta; dimarts la captura acaba al bloc C3.'),
   make('week-physio-2','FISIO · Mes 2',3,PHYSIO_MONTH2.map(d=>d.id),'9–13 novembre 2026 · Respiració DL/DC/DV i FOOT CORE DT/DJ. Dosis pendents; dimarts Mobility parcial (A1–A3 i rondes no visibles). Nivell 3/5 orientatiu.'),

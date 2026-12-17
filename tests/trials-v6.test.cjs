@@ -96,7 +96,7 @@ test('only six selectable weeks, original athlete week and three populated physi
  const dom=boot({'oat5.selected':'routine-3-forge','oat5.scheduled':[]}),doc=dom.window.document;
  doc.querySelector('[data-week="week-physio-2"]').click();assert.equal(doc.querySelectorAll('[data-day]').length,5);assert.equal(doc.getElementById('start-session').disabled,false);
  doc.querySelector('[data-week="week-athlete"]').click();assert.equal(doc.querySelectorAll('[data-day]').length,4);
- assert.equal(doc.getElementById('week-archive-select'),null);doc.querySelector('[data-week="week-athletic-titan"]').click();assert.equal(doc.querySelectorAll('[data-day]').length,5);doc.querySelector('[data-day="athletic-titan-5"]').click();assert.match(doc.getElementById('selected-title').textContent,/Condicionament/);doc.getElementById('start-session').click();doc.getElementById('skip-readiness').click();assert.equal(JSON.parse(dom.window.localStorage.getItem('oat5.active')).planSnapshot.id,'athletic-titan-5');assert.deepEqual(JSON.parse(dom.window.localStorage.getItem('oat5.scheduled')),[]);dom.window.close();
+ assert.equal(doc.getElementById('week-archive-select'),null);doc.querySelector('[data-week="week-athletic-titan"]').click();assert.equal(doc.querySelectorAll('[data-day]').length,5);doc.querySelector('[data-day="athletic-titan-5"]').click();assert.match(doc.getElementById('selected-title').textContent,/Activació abans de pista o cardio/);doc.getElementById('start-session').click();doc.getElementById('skip-readiness').click();assert.equal(JSON.parse(dom.window.localStorage.getItem('oat5.active')).planSnapshot.id,'athletic-titan-5');assert.deepEqual(JSON.parse(dom.window.localStorage.getItem('oat5.scheduled')),[]);dom.window.close();
 });
 
 test('all weekly routines and legacy library exercises have audited fields',()=>{
@@ -199,7 +199,7 @@ test('TITAN and SPARTAN have exact day-specific structure and activation doses',
  const weeks=JSON.parse(vm.runInContext('JSON.stringify(ATHLETIC_WEEKS)',c));
  for(const w of weeks)for(let i=0;i<5;i++){
   const d=w.days[i],blocks=[...new Set(d.exercises.map(e=>e.block))],long=i%2===0;
-  assert.equal(blocks.filter(b=>b.includes('ACTIVATION')).length,1);assert.match(blocks[0],/ACTIVATION/);assert.equal(blocks.filter(b=>/SUPERSET|CONTRAST/.test(b)).length,long?4:2);
+  assert.equal(blocks.filter(b=>b.includes('ACTIVATION')).length,1);assert.match(blocks[0],/ACTIVATION/);assert.equal(blocks.filter(b=>/SUPERSET|CONTRAST/.test(b)).length,i===4?0:long?4:2);
   for(const b of blocks.filter(b=>b!=='CARDIO')){const es=d.exercises.filter(e=>e.block===b);assert.equal(es.length,3);assert.ok(es.every(e=>e.sets===(b.includes('ACTIVATION')?2:3)));if(b.includes('ACTIVATION'))assert.ok(es.every(e=>e.loadAdvice.includes('sense fatiga')));}
   const cardio=d.exercises.filter(e=>e.block==='CARDIO');assert.equal(cardio.length,long?0:1);if(!long){assert.equal(cardio[0].reps,'30 min');assert.equal(cardio[0].sets,1);}
  }
@@ -209,4 +209,25 @@ test('TITAN and SPARTAN have exact day-specific structure and activation doses',
 test('original Athlete preparation is guidance only, no new recorded sets',()=>{
  const dom=boot({'oat5.selected':'day1'}),w=dom.window,d=w.document;
  try{d.getElementById('start-session').click();d.getElementById('skip-readiness').click();assert.match(d.getElementById('workout-content').textContent,/PREPARACIÓ PRÈVIA/);const a=JSON.parse(w.localStorage.getItem('oat5.active'));assert.ok(!a.planSnapshot.exercises.some(e=>e.block.includes('ACTIVATION')));}finally{dom.window.close();}
+});
+
+test('athletic modes, Friday and reversible alternatives use isolated session snapshots',()=>{
+ for(const [id,mode,count] of [['titan-1','LIGHT',15],['spartan-2','EXPRESS',7],['spartan-3','LOW IMPACT',15],['titan-4','PRE-GAME',3],['titan-5',null,3],['spartan-5',null,3]]){
+  const dom=boot({'oat5.selected':'athletic-'+id}),w=dom.window,d=w.document;
+  try{
+   if(mode)d.querySelector('[data-mode="'+mode+'"]').click();
+   else assert.ok(d.getElementById('session-modes').hidden);
+   d.getElementById('view-selected-plan').click();
+   assert.equal(d.querySelectorAll('.plan-exercise').length,count);
+   d.getElementById('start-session').click();d.getElementById('skip-readiness').click();
+   const read=()=>JSON.parse(w.localStorage.getItem('oat5.active')).planSnapshot.exercises;
+   const ex=read();assert.equal(ex.length,count);
+   if(mode==='LOW IMPACT')assert.ok(ex.every(e=>e.intent!=='jump'));
+   if(mode==='LIGHT')assert.ok(ex.every(e=>e.sets<=2));
+   if(count===3)assert.ok(ex.every(e=>e.block.includes('ACTIVATION')));
+   const btn=d.querySelector('[data-quick]'),i=Number(btn.dataset.quick);
+   btn.click();assert.equal(read()[i].name,ex[i].alternative.name);
+   d.querySelector('[data-quick="'+i+'"]').click();assert.equal(read()[i].name,ex[i].name);
+  }finally{w.close();}
+ }
 });
