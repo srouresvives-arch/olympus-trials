@@ -1,6 +1,14 @@
 (function () {
   "use strict";
 
+  // Keep the workout at a stable scale while scrolling and editing sets.
+  for(const event of ['gesturestart','gesturechange']){
+    document.addEventListener(event,e=>e.preventDefault(),{passive:false});
+  }
+  document.addEventListener('touchmove',e=>{
+    if(e.touches.length>1 && e.cancelable)e.preventDefault();
+  },{passive:false});
+
   const KEY = {
     selected: "oat5.selected",
     active: "oat5.active",
@@ -286,7 +294,7 @@
     if (active) { show("workout"); return; }
     if(E.start.disabled&&!pendingScheduled)return;
     E.readinessCard.hidden = false;
-    E.readinessCard.scrollIntoView({behavior:"smooth",block:"start"});
+    E.readinessCard.scrollIntoView({behavior:"instant",block:"start"});
   }
   function closeReadiness() { E.readinessCard.hidden = true; pendingScheduled=null; }
   function readinessPayload() {
@@ -634,9 +642,16 @@
     const week=WEEKLY_PLANS.find(w=>w.id===selectedWeek)||WEEKLY_PLANS[0];
     const choices=week.days.map(s=>({slot:s,day:ROUTINE_CATALOG.find(d=>d.id===s.routineId)}));
     $('routine-levels').innerHTML=WEEKLY_PLANS.filter(w=>!w.archive).map(w=>'<button class="secondary week-choice '+(week.id===w.id?'selected-level':'')+'" data-week="'+esc(w.id)+'" '+(w.id.startsWith('week-level-')?'data-level="'+w.level+'" ':'')+'aria-pressed="'+(week.id===w.id)+'">'+esc((w.level?w.level+'/5 · ':'')+w.title)+(w.placeholder?' · PENDENT':'')+'</button>').join('');
-    $('routine-levels').querySelectorAll('[data-week]').forEach(b=>b.onclick=()=>selectWeek(b.dataset.week));
+    $('routine-levels').querySelectorAll('[data-week]').forEach(b=>b.onclick=()=>{selectWeek(b.dataset.week);$('choose-week').open=false;});
     $('weekly-summary-note').textContent=week.description;
-    E.dayGrid.innerHTML=choices.map(({slot,day},i)=>day?'<button class="day-card '+(day.id===selectedId?'selected':'')+'" data-day="'+esc(day.id)+'" data-tone="'+esc(day.tone)+'"><span class="num">0'+(i+1)+' · '+esc(slot.label)+'</span><h3>'+esc(day.title)+'</h3><p>'+esc(day.subtitle)+'</p>'+(slot.note?'<p class="week-day-note">'+esc(slot.note)+'</p>':'')+'</button>':'<div class="day-card pending-day"><span class="num">0'+(i+1)+' · '+esc(slot.label)+'</span><h3>Pendent</h3><p>Esperant rutina original</p></div>').join('');
+    $('current-week').textContent=week.title;
+    E.start.textContent=active?'REPREN SESSIÓ':'INICIAR SESSIÓ';
+    E.dayGrid.innerHTML=choices.map(({slot,day},i)=>{
+      const short=['Dl','Dt','Dc','Dj','Dv'][i]||String(i+1);
+      if(!day)return '<button class="day-card" disabled>'+short+'</button>';
+      const full=slot.label+' · '+day.title;
+      return '<button class="day-card" aria-pressed="'+(day.id===selectedId)+'" aria-label="'+esc(full)+'" title="'+esc(full)+'" data-day="'+esc(day.id)+'">'+short+'</button>';
+    }).join('');
     E.dayGrid.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>selectWeek(week.id,b.dataset.day));
     E.start.disabled=!pendingScheduled&&!choices.some(x=>x.day&&x.day.id===selectedId);E.viewSelected.disabled=E.start.disabled;
 
@@ -1638,7 +1653,7 @@
   });
   E.blockWeekPrev.addEventListener("click",function(){changeBlockWeek(-1);});
   E.blockWeekNext.addEventListener("click",function(){changeBlockWeek(1);});
-  E.viewSelected.addEventListener("click", function () { basePlanOpen = !basePlanOpen; renderPlan(); });
+  E.viewSelected.addEventListener("click", function () { basePlanOpen = !basePlanOpen; renderPlan(); if(basePlanOpen) $("base-plan-detail").scrollIntoView({block:"nearest"}); });
   E.finish.addEventListener("click", finishSession);
   E.cancelSession.addEventListener("click", cancelActiveSession);
   E.restPause.addEventListener("click", toggleRestPause);

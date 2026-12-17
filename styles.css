@@ -288,3 +288,37 @@
 #session-modes button{min-height:40px;padding:8px 11px;width:auto;font-size:11px;border-radius:12px}
 #session-modes [aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
 .exercise [data-quick]{white-space:normal;height:auto;padding:10px;text-align:left;background:var(--blue-soft);color:var(--blue);border-radius:10px;margin:6px 0}
+
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body :is(input,textarea,select):not([type=checkbox],[type=radio],[type=range]){font-size:16px!important;min-width:0;max-width:100%}
+#choose-week{background:white;border:1px solid var(--line);border-radius:16px;padding:0 14px}
+#choose-week summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:66px;cursor:pointer;list-style:none}
+#choose-week summary::-webkit-details-marker{display:none}
+#choose-week small,#choose-week strong{display:block}
+#choose-week small{font-size:10px;letter-spacing:.08em;color:var(--muted);margin-bottom:3px}
+#choose-week summary>span:last-child{color:var(--blue);font-size:13px;font-weight:750}
+#choose-week summary>span:last-child:after{content:" ▾"}
+#choose-week[open] summary>span:last-child:after{content:" ▴"}
+#screen-plan .topbar{font-size:13px;gap:6px;margin-bottom:12px}
+#screen-plan .week-pill{font-size:10px;white-space:normal}
+#weekly-summary-note{font-size:12px;line-height:1.4;margin:10px 2px 14px}
+#day-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+#day-grid .day-card{display:grid;place-items:center;min-height:46px;padding:0;font-size:15px;font-weight:800;background:white;color:var(--ink);border:1px solid var(--line);border-radius:13px;box-shadow:none}
+#day-grid button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
+#day-grid button:disabled{opacity:.45}
+#screen-plan .today-card{padding:15px}
+#screen-plan #session-modes:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#session-modes button{grid-column:span 2;padding:6px 2px;min-height:44px;font-size:11px}
+#session-modes button:nth-child(n+4){grid-column:span 3}
+#screen-plan [data-open-data]{margin-top:14px}
+@media(max-width:600px){
+ .app .metric-row,.app .edit-saved-set{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .app .metric-row .set-index,.app .metric-row .set-done{grid-column:1/-1}
+ .app .metric-row label{font-size:10px;overflow-wrap:anywhere}
+ .app .metric-row input{padding:10px 6px}
+ .app .metric-row .set-done{min-height:42px;font-size:12px}
+ .app .metric-row:has(label:only-of-type){grid-template-columns:55px minmax(0,1fr) 60px;align-items:center}
+ .app .metric-row:has(label:only-of-type) :is(.set-index,.set-done){grid-column:auto}
+}
+.app .metric-row .set-index{overflow-wrap:anywhere;line-height:1.3;font-size:10px}
+#readiness-card,#base-plan-detail{scroll-margin-block:12px 110px}
