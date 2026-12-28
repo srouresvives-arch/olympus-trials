@@ -674,7 +674,8 @@
   };
   function preparationHTML(day){
     if(day.core&&day.num==='5')return '<p class="cue">4 respiracions lentes i 2 rondes suaus. Mateix volum als dos costats. Fes bàsquet o cardio abans del core.</p>';
-    if(day.source==='athletic-new'&&day.exercises.length===3)return '<p class="cue">2 rondes suaus. Acaba aquí el registre de gimnàs i continua amb l’escalfament de pista o cardio. Mateixa dosi als dos costats.</p>';
+    if(day.source==='athletic-new'&&day.exercises.length<=3)return '<p class="cue">2 rondes suaus. Acaba aquí el registre de gimnàs i continua amb l’escalfament de pista o cardio. Mateixa dosi als dos costats.</p>';
+    if(day.id?.startsWith('athletic-ares-'))return '<p class="cue">'+(['1','3'].includes(day.num)?'Fes 4 respiracions lentes. ':'')+'Comença pel costat que et limita i iguala pes i repeticions. Un sol registre. Fes 1–3 sèries d’aproximació abans de la força. Atura’t si hi ha dolor o inestabilitat.</p>';
     if(day.source==='athletic-new')return '<p class="cue">'+esc(day.mode||'FULL')+' · '+esc(modes[day.mode]||'')+' · Comença pel costat que et limita i iguala pes i repeticions. Un sol registre. '+(['1','3'].includes(day.num)?'Fes 4 respiracions lentes abans de començar. ':'')+'Salts només si el fisio els ha autoritzat. Si cal, tria LOW IMPACT.</p>'+ '<p class="cue">Abans del primer exercici pesat de cada patró, fes 1–3 sèries d’aproximació progressives sense fatigar-te. Abans de salts o llançaments, 2–3 repeticions tècniques suaus. Descansa prou per conservar la velocitat; no persegueixis rècords durant l’activació.</p>';
     return ORIGINAL_PREP[day.id]?'<div class="plan-block"><div class="plan-block-title">PREPARACIÓ PRÈVIA · suggerida</div><p class="cue">'+esc(ORIGINAL_PREP[day.id])+'</p></div>':'';
   }
@@ -720,7 +721,7 @@
       var items = day.exercises.filter(function (ex) { return ex.block === block; });
       if (!items.length) return "";
       return '<div class="plan-block"><div class="plan-block-title">' + block + '</div>' +
-        '<p>'+((day.source==='olympus-new'||day.source==='athletic-new')?(block==='CARDIO'?'Completa els 30 minuts de cardio.':block.includes('ACTIVATION')?'2 rondes suaus, sense fatiga.':'Fes els tres exercicis de cada ronda, respecta les pauses i repeteix.'):day.source==='physio-month2'&&items.some(e=>e.roundsPending)?'Rondes provisionals: A1–A3 i rondes originals no visibles.':/^physio-month[12]$/.test(day.source)?'Rondes originals. Dosi i descans del fisio pendents de confirmar.':day.source==='month3'?'Completa les rondes en ordre; dosis orientatives.':day.mesocycle?'Segueix les rondes i el ritme del bloc.':'30 MIN · '+(block==='MOTOR'?'Intervals sense aturar la màquina':'NO REST BETWEEN EXERCISES en circuits; descans només al final de ronda. Plyo: qualitat i reset.'))+'</p>' + items.map(function (ex) {
+        '<p>'+((day.source==='olympus-new'||day.source==='athletic-new')?(block==='CARDIO'?'Completa els 30 minuts de cardio.':block.includes('ACTIVATION')?'2 rondes suaus, sense fatiga.':items.length===2?'Alterna els dos exercicis. Respecta les pauses i repeteix la parella.':'Fes els tres exercicis de cada ronda, respecta les pauses i repeteix.'):day.source==='physio-month2'&&items.some(e=>e.roundsPending)?'Rondes provisionals: A1–A3 i rondes originals no visibles.':/^physio-month[12]$/.test(day.source)?'Rondes originals. Dosi i descans del fisio pendents de confirmar.':day.source==='month3'?'Completa les rondes en ordre; dosis orientatives.':day.mesocycle?'Segueix les rondes i el ritme del bloc.':'30 MIN · '+(block==='MOTOR'?'Intervals sense aturar la màquina':'NO REST BETWEEN EXERCISES en circuits; descans només al final de ronda. Plyo: qualitat i reset.'))+'</p>' + items.map(function (ex) {
           return '<div class="plan-exercise"><span>' + esc((ex.code||'')+' '+ex.name) + '</span><span>' + esc(ex.intervals ? "30 min · " + ex.sets + " intervals" : ex.sets + " × " + ex.reps) + '</span></div>'+(ex.loadAdvice?'<p class="cue">'+esc(ex.loadAdvice)+'</p>':'');
         }).join("") + '</div>';
     }).join("")+coreHTML(day);
@@ -957,7 +958,7 @@
           }).join("");
           var tempo=tempoFor(x.ex);
           return '<article class="exercise"><h3>' + esc(x.ex.name) + '</h3>' + (day.source==='athletic-new'&&x.ex.alternative?'<button class="replace-exercise" data-quick="'+x.exIndex+'">Canvia per '+esc(x.ex.alternative.name)+' · '+esc(x.ex.alternative.equipment)+' · '+esc(x.ex.alternative.reps)+'</button>':'') +
-            (!x.ex.optional&&!/^physio-month/.test(day.source)&&day.source!=='month3'&&!(day.source==='athletic-new'&&(day.mode==='LOW IMPACT'||day.exercises.length===3||x.ex.block==='CARDIO'))?'<button class="replace-exercise" data-replace="'+x.exIndex+'">SUBSTITUIR EXERCICI</button>':'') +
+            (!x.ex.optional&&!/^physio-month/.test(day.source)&&day.source!=='month3'&&!(day.source==='athletic-new'&&(day.mode==='LOW IMPACT'||day.exercises.length<=3||x.ex.block==='CARDIO'))?'<button class="replace-exercise" data-replace="'+x.exIndex+'">SUBSTITUIR EXERCICI</button>':'') +
             '<div class="record-slot" data-record-ex="'+x.exIndex+'">'+workoutRecordsHTML(x.ex,recordIndex,day,fields)+'</div>' +
             '<div class="dose">' + esc(x.ex.intervals ? "30 min · " + x.ex.sets + " intervals" : x.ex.sets + " × " + x.ex.reps + (x.ex.rest ? " · descans " + x.ex.rest + "s" : "")) + '</div>' +
             '<p class="cue">' + esc(x.ex.cue) + '</p>' + exerciseGuide(x.ex) + (x.ex.reaction?reactionControls(x.exIndex):'') +
