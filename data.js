@@ -2361,12 +2361,60 @@ const ATHLETIC_WEEKS=(()=>{
  ]
 ];
  const advice={"mob":"Sense càrrega o banda suau; rang còmode.","control":"Autocàrrega o banda suau; prioritat al control, no a la fatiga.","controlLoad":"Pes lleuger: prova 2–5 kg si és una manuella/KB, o barra landmine sense discos; puja només si mantens control.","strength":"Càrrega que permeti les reps prescrites i encara 2 reps netes. Si coneixes el màxim tècnic, aproximadament 65–80%; no cal testar-lo.","complex":"Comença lleuger: DB 4–8 kg cadascuna, KB 6–10 kg o landmine sense discos segons material; puja quan tota la seqüència sigui fluida.","power":"Barra landmine sense discos inicialment; càrrega lleugera que permeti velocitat. Para abans de perdre potència.","jump":"Autocàrrega, baixa amplitud i només si el fisio ha validat l’impacte; substitueix per step-up o pas lateral controlat si no. Descansa fins recuperar qualitat.","jumpUpper":"Autocàrrega amb suport elevat; descansa fins recuperar velocitat. No saltis sobre suports inestables.","throw":"Pilota medicinal lleugera, orientativament 2–4 kg si la tècnica és segura; màxima intenció, no màxima càrrega.","burn":"Autocàrrega, banda o pes que permeti totes les reps amb tècnica; deixa 1–3 reps possibles.","carry":"Càrrega moderada que permeti acabar tota la distància sense perdre postura; prova lleuger i augmenta progressivament.","cardio":"Baixa resistència si necessites recuperar; no afegeixis aquesta sessió al bàsquet."};
+ Object.assign(library,{
+   drive:['Reverse Lunge → Knee Drive → Press','4 / cama','load complexReps side','Disc lleuger','complex','Disc al pit. Pas enrere curt, torna a pujar i estabilitza el genoll lliure amunt. Press vertical sense arquejar. Si et desequilibres, recolza el peu abans del press.'],
+   boxdrive:['Low Step-Up → Knee Drive → Stick','5 / cama','reps side','Esglaó baix','control','Peu sencer al graó. Puja amb intenció ràpida, sense saltar. Fixa el genoll contrari a dalt 2 s i baixa en 3 s.'],
+   sidestick:['Lateral Step → Stick → Return','4 / costat','reps side','Terra pla','control','Pas lateral curt, absorbeix amb maluc i genoll alineat amb el peu. Frena 2 s sobre el trípode del peu. Torna caminant, sense rebot.'],
+   boxside:['Lateral Step-Up → March','5 / cama','reps side','Esglaó baix','control','De costat al graó, puja amb el peu més proper. Eleva el genoll lliure i acompanya amb el braç oposat. Baixa lent, sense saltar ni creuar els peus.']
+ });
+ defs.push(['achilles','ACHILLES',[
+   ['Impuls vertical i força unilateral',[
+     ['ACTIVATION · turmell i maluc',2,'ank glute stepPrep'],
+     ['SUPERSET · impuls i tracció',3,'boxdrive pull soleus'],
+     ['SUPERSET · força i estabilitat',3,'split floorpress face'],
+     ['SUPERSET · complex militar',3,'lrdl crawl suitcase']]],
+   ['Tracció i transport',[
+     ['ACTIVATION · peu i cadena posterior',2,'foot good lightrow'],
+     ['SUPERSET · càrrega i marxa',3,'sand bandpress calf'],
+     ['SUPERSET · empenta i tracció',3,'commando haloPrep ham'],
+     ['SUPERSET · control diagonal',3,'chop lower row'],
+     ['CARDIO',1,'bike']]],
+   ['Frenada lateral i canvi de suport',[
+     ['ACTIVATION · suport lateral',2,'ank wall shift'],
+     ['SUPERSET · desplaçament i control',3,'sidestick row calf'],
+     ['SUPERSET · pla frontal',3,'boxside floorpress ham'],
+     ['SUPERSET · cadena posterior',3,'rdl leg carry']]],
+   ['Coordinació i força combinada',[
+     ['ACTIVATION · peu, maluc i espatlla',2,'foot stepPrep scapPush'],
+     ['SUPERSET · gambada i press',3,'drive lightrow soleus'],
+     ['SUPERSET · landmine',3,'lrdl lrot push'],
+     ['SUPERSET · marxa tàctica',3,'suitcase pull glute'],
+     ['CARDIO',1,'bike']]],
+   ['Activació de pista',[
+     ['ACTIVATION · bàsquet o cardio',2,'ank calfPrep stop']]]
+ ]]);
+ const mat=[
+   ['Dead bug amb braços llargs','Estén braç i cama contraris mentre treus aire. Mantén les lumbars a terra.'],
+   ['Crunch invers','Enrotlla la pelvis fins a separar el sacre del terra. Baixa sense impuls.'],
+   ['Hollow hold','Eleva les espatlles i allarga les cames. Flexiona els genolls si s’aixeca la zona lumbar.'],
+   ['Bicicleta lenta','Gira les costelles cap al genoll contrari. Alterna sense estirar el coll.'],
+   ['Planxa lateral · esquerra','Avantbraç esquerre a sota. Maluc alt i cos alineat.'],
+   ['Planxa lateral · dreta','Avantbraç dret a sota. Maluc alt i cos alineat.'],
+   ['Planxa amb tocs d’espatlla','Mans sota les espatlles. Alterna els tocs sense balancejar la pelvis.'],
+   ['Body saw','Sobre els avantbraços, porta el cos enrere uns centímetres i torna en bloc.'],
+   ['Planxa amb cama elevada','Aixeca un peu uns centímetres i alterna sense girar el maluc.'],
+   ['Planxa RKC','Prem glutis i intenta apropar colzes i peus sense moure’ls. Respira.']
+ ];
  const weeks=defs.map(([slug,title,days])=>({slug,title,days:days.map(([focus,blocks],i)=>({id:'athletic-'+slug+'-'+(i+1),num:String(i+1),difficulty:null,title:focus,tone:slug==='titan'?'blue':'pink',source:'athletic-new',mesocycle:true,subtitle:title+' · '+(i===4?'1 activació · després bàsquet o cardio':i%2===0?'1 activació + 4 blocs':'1 activació + 2 blocs + 30 min cardio'),exercises:blocks.flatMap(([label,sets,keys],bi)=>keys.split(' ').map((key,j)=>{
  const [name,reps,metric,equipment,intent,tech]=library[key];const block=label==='CARDIO'?'CARDIO':String.fromCharCode(65+bi)+' · '+label;const contrast=label.startsWith('CONTRAST'),power=['jump','jumpUpper','throw','power'].includes(intent); const last=j===keys.split(' ').length-1;const prep=/MOBILITY|ACTIVATION/.test(label); const pause=label==='CARDIO'?0:contrast||power?120:prep?(last?30:10):last?90:20;
  const loadAdvice=(prep?'Activació: autocàrrega o resistència molt lleugera, sense fatiga. '+(intent==='controlLoad'?'Utilitza la KB més lleugera que puguis controlar.':''):advice[intent])+(equipment.includes('Landmine')?' Registra només kg de discos afegits, no el pes total de la barra.':'');
  return {key,name,reps,sets,block,group:block,code:String.fromCharCode(65+bi)+(j+1),equipment,optional:false,rest:pause,roundRest:label==='CARDIO'?0:contrast?120:prep?30:90,format:contrast?'contrast · qualitat':prep?'triset d’activació':label==='CARDIO'?'cardio':'triset',intent,loadAdvice,metricCode:metric,cue:tech+' '+loadAdvice,setup:'Prepara material estable i espai suficient.',steps:[tech],tempo:power?'Moviment ràpid, descans complet; sense fallada.':'Execució controlada.',errors:'Atura si perds control, apareix dolor creixent, inflor o inestabilitat.',feel:'Treball muscular amb control.',progression:'Augmenta només una variable quan completes totes les rondes amb bona tècnica i recuperació; no augmentis càrrega i impacte simultàniament.'};
  }))}))}));
- const swaps={box:'squatcalf',pogo:'raise',stepjump:'lower',bound:'shift',sand:'carry',carry:'suitcase',suitcase:'carry',crawl:'bird',commando:'ren',hipth:'dbhip',bench:'floorpress',push:'floorpress',throw:'wallpush',slam:'bandchop',air:'bike',rower:'bike',row:'gorilla',pull:'row',lpress:'stepPrep',lclean:'press',sled:'lower',split:'lower',squat:'squatReach',front:'squatReach',ab:'dead',lrdl:'good',bear:'bird',walk:'bird',drag:'pallof',step:'stepPrep',leg:'lower',ham:'glute',calf:'raise',soleus:'raise',stop:'balance',foot:'calfPrep',ankleHip:'ank',latreach:'hip',scapPush:'bandpress',extrot:'lightrow'};
+ weeks.find(w=>w.slug==='achilles').days.forEach((day,i)=>{
+   day.core=mat;
+   day.subtitle='ACHILLES · '+(i===4?'Activació → bàsquet o cardio':'Activació + 3 supersets'+(i%2?' + 30 min de bici':''))+' → 15 min de core';
+ });
+ const swaps={drive:'stepPrep',boxdrive:'lower',boxside:'shift',sidestick:'shift',box:'squatcalf',pogo:'raise',stepjump:'lower',bound:'shift',sand:'carry',carry:'suitcase',suitcase:'carry',crawl:'bird',commando:'ren',hipth:'dbhip',bench:'floorpress',push:'floorpress',throw:'wallpush',slam:'bandchop',air:'bike',rower:'bike',row:'gorilla',pull:'row',lpress:'stepPrep',lclean:'press',sled:'lower',split:'lower',squat:'squatReach',front:'squatReach',ab:'dead',lrdl:'good',bear:'bird',walk:'bird',drag:'pallof',step:'stepPrep',leg:'lower',ham:'glute',calf:'raise',soleus:'raise',stop:'balance',foot:'calfPrep',ankleHip:'ank',latreach:'hip',scapPush:'bandpress',extrot:'lightrow'};
  for(const day of weeks.flatMap(w=>w.days))for(const e of day.exercises){
    const key=swaps[e.key];if(!key)continue;
    const [name,reps,metricCode,equipment,intent,tech]=library[key];
@@ -2413,7 +2461,7 @@ const WEEKLY_PLANS=(()=>{
  const slots=['Dilluns','Dimarts','Dimecres','Dijous','Divendres'];
  const make=(id,title,level,ids,description,options={})=>({id,title,level,description,...options,days:ids.map((routineId,i)=>({label:slots[i]||'Sessió '+(i+1),routineId,...(i===4&&id.startsWith('week-athletic-')?{note:'Bàsquet o cardio lliure després de l’activació.'}:{})}))});
  return [
-  ...ATHLETIC_WEEKS.map(w=>make('week-athletic-'+w.slug,w.title,null,w.days.map(d=>d.id),'DL/DC · activació + 4 blocs. DT/DJ · activació + 2 blocs + 30 min de cardio. DV · només activació. Dosis suggerides, no prescripció del fisio.')),
+  ...ATHLETIC_WEEKS.map(w=>make('week-athletic-'+w.slug,w.title,null,w.days.map(d=>d.id),w.slug==='achilles'?'DL–DJ · 4 blocs amb activació inclosa. DT/DJ · també 30 min de bici. DV · activació i pista o cardio. Acaba cada dia amb 15 min de core a terra.':'DL/DC · activació + 4 blocs. DT/DJ · activació + 2 blocs + 30 min de cardio. DV · només activació. Dosis suggerides, no prescripció del fisio.')),
   make('week-athlete','ATHLETE ORIGINAL · Force / Complex / Spring / Brake',4,['day1','day2','day3','day4'],'4 sessions V6 originals de 90 min. Divendres bàsquet, sense sessió extra.'),
   make('week-physio-1','FISIO · Mes 1',2,PHYSIO_MONTH1.map(d=>d.id),'19–23 octubre 2026 · exercicis i rondes originals. Respiració DL/DC/DV, foot core DT/DJ. Dosis pendents de la pauta; dimarts la captura acaba al bloc C3.'),
   make('week-physio-2','FISIO · Mes 2',3,PHYSIO_MONTH2.map(d=>d.id),'9–13 novembre 2026 · Respiració DL/DC/DV i FOOT CORE DT/DJ. Dosis pendents; dimarts Mobility parcial (A1–A3 i rondes no visibles). Nivell 3/5 orientatiu.'),

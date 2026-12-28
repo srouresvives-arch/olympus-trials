@@ -82,7 +82,7 @@ test('the live Month 3 fields match the review, and prior values can still be ed
 
 test('routine catalogue filters by difficulty and starts without calendar scheduling',()=>{
  const c=vm.createContext({});vm.runInContext(fs.readFileSync(root+'/data.js','utf8'),c);const all=vm.runInContext('ROUTINE_CATALOG',c);
- assert.equal(all.filter(d=>!d.archive).length,21);assert.equal(new Set(all.map(d=>d.id)).size,all.length);
+ assert.equal(all.filter(d=>!d.archive).length,26);assert.equal(new Set(all.map(d=>d.id)).size,all.length);
  const dom=boot({'oat5.selected':'routine-3-forge','oat5.scheduled':[]}),w=dom.window,d=w.document;
  assert.equal(d.querySelectorAll('[data-day]').length,5);d.querySelector('[data-week="week-athletic-spartan"]').click();d.querySelector('[data-day="athletic-spartan-3"]').click();d.getElementById('start-session').click();d.getElementById('skip-readiness').click();const active=JSON.parse(w.localStorage.getItem('oat5.active'));assert.equal(active.planSnapshot.id,'athletic-spartan-3');assert.equal(active.planSnapshot.exercises.filter(e=>e.block.includes('SUPERSET')||e.block.includes('CONTRAST')).length,12);assert.equal(JSON.parse(w.localStorage.getItem('oat5.scheduled')).length,0);assert.ok(d.querySelector('.next-in-round'));dom.window.close();
 });
@@ -90,7 +90,7 @@ test('routine catalogue filters by difficulty and starts without calendar schedu
 test('only six selectable weeks, original athlete week and three populated physio plans',()=>{
  const c=vm.createContext({});vm.runInContext(fs.readFileSync(root+'/data.js','utf8'),c);
  const w=vm.runInContext('WEEKLY_PLANS',c),all=vm.runInContext('ROUTINE_CATALOG',c);
- assert.equal(w.length,6);assert.ok(w.every(p=>!p.archive));for(const id of ['week-athletic-titan','week-athletic-spartan']){const p=w.find(p=>p.id===id);assert.equal(p.days.length,5);assert.match(p.days[4].note,/Bàsquet/);}assert.ok(all.some(d=>d.id==='routine-3-forge'));
+ assert.equal(w.length,7);assert.ok(w.every(p=>!p.archive));for(const id of ['week-athletic-titan','week-athletic-spartan']){const p=w.find(p=>p.id===id);assert.equal(p.days.length,5);assert.match(p.days[4].note,/Bàsquet/);}assert.ok(all.some(d=>d.id==='routine-3-forge'));
  assert.deepEqual(Array.from(w.find(p=>p.id==='week-athlete').days,s=>s.routineId),['day1','day2','day3','day4']);
  assert.equal(w.filter(p=>p.placeholder).length,0);assert.ok(w.filter(p=>p.id.startsWith('week-physio-')).every(p=>p.days.length===5&&p.days.every(s=>all.some(d=>d.id===s.routineId))));
  const dom=boot({'oat5.selected':'routine-3-forge','oat5.scheduled':[]}),doc=dom.window.document;
@@ -155,12 +155,12 @@ test('physio Month 2 preserves source ordering, shared preparation and partial T
  try{d.querySelector('[data-week="week-physio-2"]').click();assert.equal(d.querySelectorAll('[data-day]').length,5);d.querySelector('[data-day="physio-m2-1"]').click();d.getElementById('start-session').click();d.getElementById('skip-readiness').click();assert.equal(JSON.parse(w.localStorage.getItem('oat5.active')).planSnapshot.id,'physio-m2-1');assert.match(d.getElementById('workout-content').textContent,/Paused Front Squat/);assert.equal(d.querySelector('[data-key="rpe"]'),null);}finally{dom.window.close();}
 });
 
-test('six primary weekly plans and ten distinct athletic sessions with audited doses',()=>{
+test('seven primary weekly plans and fifteen distinct athletic sessions with audited doses',()=>{
  const c=vm.createContext({});vm.runInContext(['data.js','v6.js'].map(f=>fs.readFileSync(root+'/'+f,'utf8')).join('\n'),c);
  const x=JSON.parse(vm.runInContext('JSON.stringify({weeks:WEEKLY_PLANS,plans:ATHLETIC_WEEKS,fields:ATHLETIC_WEEKS.flatMap(w=>w.days.flatMap(d=>d.exercises.map(e=>[e,V6.fields(e)])))})',c));
- assert.equal(x.weeks.filter(w=>!w.archive).length,6);
- assert.equal(x.weeks.length,6);assert.ok(!x.weeks.some(w=>w.id.startsWith('week-level-')||w.id==='week-recovery'||w.id==='week-archive-base'));
- assert.equal(x.plans.flatMap(w=>w.days).length,10);
+ assert.equal(x.weeks.filter(w=>!w.archive).length,7);
+ assert.equal(x.weeks.length,7);assert.ok(!x.weeks.some(w=>w.id.startsWith('week-level-')||w.id==='week-recovery'||w.id==='week-archive-base'));
+ assert.equal(x.plans.flatMap(w=>w.days).length,15);
  assert.ok(x.plans.every(w=>w.days.length===5));
  for(const [e,f] of x.fields){assert.ok(e.reps&&e.loadAdvice&&f.length,e.name);assert.ok(!f.some(m=>m.key==='rpe'),e.name);}
  assert.equal(x.fields.find(([e])=>e.name==='Landmine RDL to Row')[1][0].label,'DISCOS AFEGITS (kg)');
@@ -184,7 +184,7 @@ test('personal records use completed sets and keep paired values from the same s
 test('workout records render historic pairs, update on completion and persist through reload',()=>{
  const history=[{id:'records-test',dayId:'old',finishedAt:1,details:[{name:'DB bench press',sets:[{done:true,weight:22.5,repsDone:6},{done:true,weight:15,repsDone:12},{done:false,weight:99,repsDone:99}]}]}];
  let dom=boot({'oat5.selected':'routine-3-forge','oat5.history':history}),w=dom.window,d=w.document;
- assert.equal(d.querySelectorAll('[data-week]').length,6);assert.equal(d.getElementById('week-archive-select'),null);assert.equal(d.querySelector('.install-note'),null);assert.equal(JSON.parse(w.localStorage.getItem('oat5.selected')),'athletic-titan-1');
+ assert.equal(d.querySelectorAll('[data-week]').length,7);assert.equal(d.getElementById('week-archive-select'),null);assert.equal(d.querySelector('.install-note'),null);assert.equal(JSON.parse(w.localStorage.getItem('oat5.selected')),'athletic-titan-1');
  d.getElementById('start-session').click();d.getElementById('skip-readiness').click();
  let a=JSON.parse(w.localStorage.getItem('oat5.active')),i=a.planSnapshot.exercises.findIndex(e=>e.name==='DB Bench Press'),slot=()=>d.querySelector('[data-record-ex="'+i+'"]').textContent;
  assert.match(slot(),/22.5 kg\/manuella · 6 reps/);assert.match(slot(),/12 reps · 15 kg\/manuella/);assert.doesNotMatch(slot(),/99/);
@@ -194,12 +194,12 @@ test('workout records render historic pairs, update on completion and persist th
  d.querySelector('[data-ex="'+i+'"][data-set="0"] .set-done').click();assert.match(slot(),/22.5 kg\/manuella · 6 reps/);assert.doesNotMatch(slot(),/25 kg/);assert.deepEqual(JSON.parse(w.localStorage.getItem('oat5.history')),history);dom.window.close();
 });
 
-test('TITAN and SPARTAN have exact day-specific structure and activation doses',()=>{
+test('Athletic weeks have exact day-specific structure and activation doses',()=>{
  const c=vm.createContext({});vm.runInContext(['data.js','v6.js'].map(f=>fs.readFileSync(root+'/'+f,'utf8')).join('\n'),c);
  const weeks=JSON.parse(vm.runInContext('JSON.stringify(ATHLETIC_WEEKS)',c));
  for(const w of weeks)for(let i=0;i<5;i++){
   const d=w.days[i],blocks=[...new Set(d.exercises.map(e=>e.block))],long=i%2===0;
-  assert.equal(blocks.filter(b=>b.includes('ACTIVATION')).length,1);assert.match(blocks[0],/ACTIVATION/);assert.equal(blocks.filter(b=>/SUPERSET|CONTRAST/.test(b)).length,i===4?0:long?4:2);
+  assert.equal(blocks.filter(b=>b.includes('ACTIVATION')).length,1);assert.match(blocks[0],/ACTIVATION/);assert.equal(blocks.filter(b=>/SUPERSET|CONTRAST/.test(b)).length,i===4?0:w.slug==="achilles"?3:long?4:2);
   for(const b of blocks.filter(b=>b!=='CARDIO')){const es=d.exercises.filter(e=>e.block===b);assert.equal(es.length,3);assert.ok(es.every(e=>e.sets===(b.includes('ACTIVATION')?2:3)));if(b.includes('ACTIVATION'))assert.ok(es.every(e=>e.loadAdvice.includes('sense fatiga')));}
   const cardio=d.exercises.filter(e=>e.block==='CARDIO');assert.equal(cardio.length,long?0:1);if(!long){assert.equal(cardio[0].reps,'30 min');assert.equal(cardio[0].sets,1);}
  }
@@ -230,4 +230,22 @@ test('athletic modes, Friday and reversible alternatives use isolated session sn
    d.querySelector('[data-quick="'+i+'"]').click();assert.equal(read()[i].name,ex[i].name);
   }finally{w.close();}
  }
+});
+
+test('ACHILLES preserves mat intervals on pause and reload, finishes after 15 min',()=>{
+ let dom=boot({'oat5.selected':'athletic-achilles-1'}),w=dom.window,d=w.document;
+ d.getElementById('start-session').click();d.getElementById('skip-readiness').click();
+ let now=Date.now();w.Date.now=()=>now;
+ d.querySelector('#mat-toggle').click();now+=25000;d.querySelector('#mat-toggle').click();
+ assert.match(d.querySelector('#mat-status').textContent,/Canvi · Crunch/);
+ const saved=JSON.parse(w.localStorage.getItem('oat5.active'));dom.window.close();
+ dom=boot({'oat5.active':saved});w=dom.window;d=w.document;
+ try{
+   now+=120000;w.Date.now=()=>now;d.querySelector('#mat-toggle').click();
+   assert.match(d.querySelector('#mat-status').textContent,/14:35/);
+   now+=875000;d.querySelector('#mat-toggle').click();
+   assert.match(d.querySelector('#mat-status').textContent,/Core completat/);
+   d.getElementById('finish-session').click();
+   assert.equal(JSON.parse(w.localStorage.getItem('oat5.history'))[0].coreSec,900);
+ }finally{dom.window.close();}
 });

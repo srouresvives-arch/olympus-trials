@@ -611,7 +611,7 @@
     if(mode==='PRE-GAME'){
       const friday=getDay(d.id.slice(0,-1)+'5');
       plan.exercises=JSON.parse(JSON.stringify(friday.exercises));
-      plan.title=friday.title;
+      plan.title=friday.title; delete plan.core;
     }
     if(mode==='EXPRESS'){
       const keep=plan.exercises.some(e=>e.block==='CARDIO')?'AB':'ABC';
@@ -673,11 +673,44 @@
     day4:'2 rondes suaus: Lateral Lunge with Reach (5/costat), Bodyweight Step-Up to Balance (5/cama), Banded Good Morning (8). Progressa de passos controlats a frenades submàximes si el fisio ho ha validat; aproximacions abans del pes mort i dels complexes.'
   };
   function preparationHTML(day){
+    if(day.core&&day.num==='5')return '<p class="cue">4 respiracions lentes i 2 rondes suaus. Mateix volum als dos costats. Fes bàsquet o cardio abans del core.</p>';
     if(day.source==='athletic-new'&&day.exercises.length===3)return '<p class="cue">2 rondes suaus. Acaba aquí el registre de gimnàs i continua amb l’escalfament de pista o cardio. Mateixa dosi als dos costats.</p>';
     if(day.source==='athletic-new')return '<p class="cue">'+esc(day.mode||'FULL')+' · '+esc(modes[day.mode]||'')+' · Comença pel costat que et limita i iguala pes i repeticions. Un sol registre. '+(['1','3'].includes(day.num)?'Fes 4 respiracions lentes abans de començar. ':'')+'Salts només si el fisio els ha autoritzat. Si cal, tria LOW IMPACT.</p>'+ '<p class="cue">Abans del primer exercici pesat de cada patró, fes 1–3 sèries d’aproximació progressives sense fatigar-te. Abans de salts o llançaments, 2–3 repeticions tècniques suaus. Descansa prou per conservar la velocitat; no persegueixis rècords durant l’activació.</p>';
     return ORIGINAL_PREP[day.id]?'<div class="plan-block"><div class="plan-block-title">PREPARACIÓ PRÈVIA · suggerida</div><p class="cue">'+esc(ORIGINAL_PREP[day.id])+'</p></div>':'';
   }
 
+  function coreHTML(day,live=false){
+    if(!day.core)return '';
+    return '<section class="plan-block mat-core"><div class="plan-block-title">FULL CORE · 15 MIN</div>'+
+      '<p>'+(day.num==='5'?'Després de pista o cardio. ':'')+'3 rondes · 10 exercicis · 25 s de feina + 5 s de canvi. Només cal una estoreta.</p>'+
+      (live?'<div id="mat-status"></div><button id="mat-toggle"></button>':'')+
+      '<details><summary>Veure els 10 exercicis</summary><ol>'+day.core.map(([name,cue])=>'<li><b>'+esc(name)+'</b> · '+esc(cue)+'</li>').join('')+'</ol></details>'+
+      '<p class="cue">Alterna els costats per igual. Si perds la postura, pausa o escurça la palanca. Atura’t si hi ha dolor. Si encara arrossegues fatiga, redueix les rondes.</p></section>';
+  }
+  function coreMs(){
+    return Math.max(0,Math.min(900000,(active.coreBank||0)+(active.coreStart?Date.now()-active.coreStart:0)));
+  }
+  function paintCore(){
+    const btn=$('mat-toggle');
+    if(!btn||!active?.planSnapshot?.core)return;
+    const t=Math.floor(coreMs()/1000),i=Math.floor(t/30),phase=t%30,rest=phase>=25;
+    const list=active.planSnapshot.core, next=list[(i+1)%10];
+    const phaseId=String(i*2+Number(rest));
+    if(active.coreStart&&btn.dataset.phase!==phaseId)tempoBeep(!rest);
+    btn.dataset.phase=phaseId;
+    btn.disabled=t===900;
+    btn.textContent=t===900?'COMPLETAT':active.coreStart?'PAUSA':t?'REPRÈN':'INICIA EL CORE';
+    $('mat-status').innerHTML=t===900?'<h3>15:00 · Core completat</h3>':
+      '<p>Ronda '+(1+Math.floor(i/10))+'/3 · '+(1+i%10)+'/10 · Queden '+formatTime(900-t)+'</p>'+
+      '<strong>'+formatTime((rest?30:25)-phase)+'</strong><h3>'+esc(rest?(i===29?'Recupera':'Canvi · '+next[0]):list[i%10][0])+'</h3>'+
+      '<p>'+esc(rest?(i===29?'Respira.':next[1]):list[i%10][1])+'</p><small>'+(i===29?'Últim interval':'Després · '+esc(next[0]))+'</small>';
+  }
+  function toggleCore(){
+    if(active.coreStart){active.coreBank=coreMs();active.coreStart=null;}
+    else {active.coreStart=Date.now(); delete $("mat-toggle").dataset.phase;}
+    write(KEY.active,active);
+    paintCore();
+  }
   function renderBasePlanDetail() {
     E.basePlanDetail.hidden = !basePlanOpen || E.viewSelected.disabled;
     if (!basePlanOpen || E.viewSelected.disabled) return;
@@ -690,7 +723,7 @@
         '<p>'+((day.source==='olympus-new'||day.source==='athletic-new')?(block==='CARDIO'?'Completa els 30 minuts de cardio.':block.includes('ACTIVATION')?'2 rondes suaus, sense fatiga.':'Fes els tres exercicis de cada ronda, respecta les pauses i repeteix.'):day.source==='physio-month2'&&items.some(e=>e.roundsPending)?'Rondes provisionals: A1–A3 i rondes originals no visibles.':/^physio-month[12]$/.test(day.source)?'Rondes originals. Dosi i descans del fisio pendents de confirmar.':day.source==='month3'?'Completa les rondes en ordre; dosis orientatives.':day.mesocycle?'Segueix les rondes i el ritme del bloc.':'30 MIN · '+(block==='MOTOR'?'Intervals sense aturar la màquina':'NO REST BETWEEN EXERCISES en circuits; descans només al final de ronda. Plyo: qualitat i reset.'))+'</p>' + items.map(function (ex) {
           return '<div class="plan-exercise"><span>' + esc((ex.code||'')+' '+ex.name) + '</span><span>' + esc(ex.intervals ? "30 min · " + ex.sets + " intervals" : ex.sets + " × " + ex.reps) + '</span></div>'+(ex.loadAdvice?'<p class="cue">'+esc(ex.loadAdvice)+'</p>':'');
         }).join("") + '</div>';
-    }).join("");
+    }).join("")+coreHTML(day);
   }
 
   function newSession(readiness) {
@@ -744,6 +777,7 @@
       var sec = Math.max(0, (Date.now() - active.startedAt) / 1000);
       var min = sec / 60;
       E.elapsed.textContent = formatTime(sec);
+      if(active.planSnapshot?.core)paintCore();
       if (E.sessionPaceLabel) {
         if (active.planSnapshot && active.planSnapshot.mesocycle) E.sessionPaceLabel.textContent = active.planSnapshot.source==="month3" ? (active.planSnapshot.proposed ? "MES 3 · proposta sense salts" : "MES 3 · rondes originals · dosi orientativa") : "Segueix els blocs i adapta segons les sensacions.";
         else if (min < 30) E.sessionPaceLabel.textContent = "CAMES / PLYO · 0–30 min";
@@ -970,6 +1004,11 @@
       E.workoutContent.querySelectorAll('article.exercise')[i]?.scrollIntoView({block:'center'});
     });
     E.workoutContent.querySelectorAll('[data-replace]').forEach(btn=>btn.onclick=()=>openLibrary(Number(btn.dataset.replace)));
+    if(day.core){
+      E.workoutContent.insertAdjacentHTML('beforeend',coreHTML(day,true));
+      $('mat-toggle').onclick=toggleCore;
+      paintCore();
+    }
     bindReaction();
     if((day.source==='olympus-new'||day.source==='athletic-new')||/^physio-month[12]$/.test(day.source)){for(const block of [...new Set(day.exercises.map(e=>e.block))]){const indices=day.exercises.map((e,i)=>e.block===block?i:-1).filter(i=>i>=0);const next=active.sets.filter(s=>!s.done&&indices.includes(s.exerciseIndex)).sort((a,b)=>a.setIndex-b.setIndex||a.exerciseIndex-b.exerciseIndex)[0];if(next){const el=E.workoutContent.querySelector('[data-ex="'+next.exerciseIndex+'"][data-set="'+next.setIndex+'"]');if(el){el.classList.add('next-in-round');el.querySelector('.set-index').textContent+=' · SEGÜENT';}break;}}}
     var done = active.sets.filter(function (s) { return s.done; }).length;
@@ -993,6 +1032,7 @@
         })};
       })
     };
+    if(active.planSnapshot?.core)session.coreSec=Math.floor(coreMs()/1000);
     session.details=session.details.concat(active.replacedDetails||[]);
     session.replacements=active.replacements||[];
     session.completedSets=session.details.reduce((n,ex)=>n+ex.sets.filter(s=>s.done).length,0);
@@ -1156,7 +1196,7 @@
       var day = getDay(s.dayId);
       var meta = s.recovered
         ? Math.round((s.durationSec || 0) / 60) + ' min · SESSIÓ RECUPERADA'
-        : Math.round((s.durationSec || 0) / 60) + ' min · ' + Number(s.completedSets || 0) + ' sets';
+        : Math.round((s.durationSec || 0) / 60) + ' min · ' + Number(s.completedSets || 0) + ' sets'+(s.coreSec?' · Core '+formatTime(s.coreSec):'');
       var open = expandedSessionId === s.id;
       return '<article class="calendar-session-card"><div class="calendar-session"><div><h3>' + esc(s.planTitle||day.title) + '</h3><p>' + meta + '</p></div>' +
         '<div class="calendar-session-actions"><button data-view-session="' + esc(s.id) + '">' + (open ? 'TANCAR' : 'DADES') + '</button><button data-edit-session="' + esc(s.id) + '">EDITA</button></div></div>' +
